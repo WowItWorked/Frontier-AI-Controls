@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 BASE, AXE, SHOTS = sys.argv[1], sys.argv[2], sys.argv[3]
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 WIDTHS = [320, 375, 414, 768, 1024, 1100, 1280, 1440]
-VIEWS = ["overview", "controls", "tools", "compare", "endstate", "progress"]
+VIEWS = ["brief", "overview", "controls", "tools", "compare", "endstate", "progress"]
 THEMES = ["light", "dark"]
 SIGNAL = {"light": "rgb(156, 74, 30)", "dark": "rgb(238, 154, 108)"}
 fails = []
@@ -84,9 +84,9 @@ async def main():
             for w in (375, 1280):
                 ctx = await br.new_context(viewport={"width": w, "height": 900}, is_mobile=w < 768, device_scale_factor=2 if w < 768 else 1)
                 pg = await ctx.new_page()
-                for v in ("overview", "controls/c9"):
+                for v in ("brief", "controls/c9"):
                     await pg.goto(f"{BASE}?theme={theme}#/{v}"); await pg.wait_for_timeout(300)
-                    if v != "overview": await pg.evaluate("window.scrollTo(0,0)")
+                    if v != "brief": await pg.evaluate("window.scrollTo(0,0)")
                     await pg.screenshot(path=f"{SHOTS}/{theme}-{w}-{v.split('/')[0]}.png", full_page=False)
                 await ctx.close()
         # JS disabled
@@ -96,7 +96,7 @@ async def main():
             await pg.goto(BASE); await pg.wait_for_timeout(200)
             txt = await pg.inner_text("body")
             sw = await pg.evaluate("document.documentElement.scrollWidth")
-            ok = "The ten controls, ranked" in txt and "Agent containment" in txt and "AI-assisted prototype" in txt
+            ok = "five priorities" in txt and "the ten controls, ranked" in txt and "Agent containment" in txt and "AI-assisted prototype" in txt
             report["nojs"].append(f"{w}px: summary visible={ok} overflow={sw > w}")
             await pg.screenshot(path=f"{SHOTS}/nojs-{w}.png")
             await ctx.close()

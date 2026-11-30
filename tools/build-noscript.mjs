@@ -10,17 +10,23 @@ const b = html.indexOf("/* ===== APP-START ===== */");
 if (a < 0 || b < 0) throw new Error("DATA markers not found");
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(html.slice(a, b) + ";this.D={CONTROLS,EXTENDED,TOOLS,DOMAINS,MEDLOW_NOTE};", ctx);
-const { CONTROLS, EXTENDED, TOOLS, DOMAINS, MEDLOW_NOTE } = ctx.D;
+vm.runInContext(html.slice(a, b) + ";this.D={CONTROLS,EXTENDED,TOOLS,DOMAINS,MEDLOW_NOTE,BRIEF};", ctx);
+const { CONTROLS, EXTENDED, TOOLS, DOMAINS, MEDLOW_NOTE, BRIEF } = ctx.D;
 
 const out = `
 <div class="nojs">
   <p class="disclaimer" style="border:1px solid var(--line); border-radius:var(--radius)"><strong>Personal project · AI-assisted prototype.</strong> Public sources only; not affiliated with any institution; not vetted for decisions.</p>
-  <p class="label" style="margin-top:24px">Frontier AI risk · Controls briefing</p>
-  <h1>Frontier AI Controls</h1>
-  <p class="lede">The security controls that most reduce frontier-AI risk for a large regulated bank, ranked by risk-reduction value. This is a text summary; turn on JavaScript for the full interactive dashboard with vendor profiles, comparisons, third-party expectations, and sources.</p>
-  <p class="meta">Data as of November 2026 · rankings are the author’s assessment</p>
-  <h2>The ten controls, ranked</h2>
+  <p class="label" style="margin-top:24px">${BRIEF.label}</p>
+  <h1>${BRIEF.headline}</h1>
+  <p class="lede">${BRIEF.lede}</p>
+  <h2>Where to start: five priorities</h2>
+  <ol>${BRIEF.priorities.map(p => `<li><strong>${p.t}.</strong> ${p.b}</li>`).join("")}</ol>
+  <h2>What “done” looks like</h2>
+  <ul>${BRIEF.done.map(d => `<li>${d}</li>`).join("")}</ul>
+  <h2>What we need from leadership</h2>
+  <ul>${BRIEF.decisions.map(d => `<li><strong>${d.t}.</strong> ${d.b}</li>`).join("")}</ul>
+  <p class="note">This is a text summary of the Frontier AI Controls dashboard. Turn on JavaScript for vendor profiles, comparisons, third-party expectations, and sources. Data as of November 2026; rankings are the author’s assessment.</p>
+  <h2>For specialists: the ten controls, ranked</h2>
   <ol>${CONTROLS.map(c => `
     <li><strong>${c.name}</strong> — ${c.value}. <span class="muted">${c.tag}.</span><br>${c.why}</li>`).join("")}
   </ol>
