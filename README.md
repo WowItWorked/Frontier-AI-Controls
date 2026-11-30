@@ -5,8 +5,10 @@ reduce **frontier-AI risk** for a large regulated bank — the controls ranked b
 risk-reduction value, the leading vendors mapped to each, a relative vendor
 comparison, third-party expectations, and the desired end state.
 
-It is a self-contained briefing tool: one `index.html` with no build step, no
-dependencies, and no server required.
+It is a self-contained briefing tool: one `index.html` plus self-hosted fonts in `fonts/`.
+No build step and no runtime dependencies. Design tokens and rules live in `DESIGN.md`.
+With JavaScript off, a generated text summary (`<noscript>`) shows the ranked controls,
+the extended list, and vendors by domain.
 
 ## Views
 
@@ -41,8 +43,15 @@ legacy numeric links (`#/controls/7`) resolve to the control they pointed at und
 All content lives in a clearly marked `===== DATA =====` section near the top of the
 `<script>` block in `index.html`. Controls, vendors, comparison scores, third-party
 expectations, and the end-state pillars are plain JavaScript objects/arrays — edit
-them and reload. Design tokens (colors, fonts, radii) live in the `:root` block in
-the `<style>` element.
+them and reload, then run `node tools/build-noscript.mjs` to refresh the no-JS summary.
+Styling uses only the tokens recorded in `DESIGN.md`.
+
+## Acceptance checks
+
+`python tools/acceptance.py http://localhost:8765/index.html path/to/axe.min.js ./shots`
+checks horizontal overflow at 8 widths, 44px tap targets, 16px body text, axe WCAG AA
+in both themes, signal-color usage, and the no-JS summary. Run Lighthouse accessibility
+separately (`?theme=dark` forces dark mode).
 
 ## Sources & disclaimer
 
