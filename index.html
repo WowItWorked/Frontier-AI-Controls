@@ -35,6 +35,8 @@
   --accent: #0B6B63; --accent-soft: #E2F0EE;
   --signal: #9C4A1E;
   --status-critical: #8C3B3B; --status-warn: #7F5E12; --status-ok: #2E6646;
+  --accent-2: #3F5CA8; --accent-2-soft: #E6EBF7;
+  --hero-bg: #0B4F48; --hero-ink: #F2F8F7; --hero-muted: #BCD9D4; --hero-line: #2F6E67; --hero-track: #0F5F57; --hero-panel: #093F3A; --hero-attack: #B9C8F7; --hero-defend: #7FE6D5;
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -47,6 +49,8 @@
   --accent: #4FC1B2; --accent-soft: #11302C;
   --signal: #EE9A6C;
   --status-critical: #E09A9A; --status-warn: #D6B465; --status-ok: #83C59F;
+  --accent-2: #A5B6EE; --accent-2-soft: #1B2238;
+  --hero-bg: #0F2D2A; --hero-ink: #E9F2F1; --hero-muted: #A9C7C2; --hero-line: #2A4D49; --hero-track: #163C38; --hero-panel: #0A201E; --hero-attack: #A9BAF0; --hero-defend: #6FD8C7;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -56,6 +60,8 @@
     --accent: #4FC1B2; --accent-soft: #11302C;
     --signal: #EE9A6C;
     --status-critical: #E09A9A; --status-warn: #D6B465; --status-ok: #83C59F;
+    --accent-2: #A5B6EE; --accent-2-soft: #1B2238;
+    --hero-bg: #0F2D2A; --hero-ink: #E9F2F1; --hero-muted: #A9C7C2; --hero-line: #2A4D49; --hero-track: #163C38; --hero-panel: #0A201E; --hero-attack: #A9BAF0; --hero-defend: #6FD8C7;
     color-scheme: dark;
   }
 }
@@ -161,22 +167,102 @@ main { min-width: 0; }
 .prose p + p { margin-top: 12px; }
 .note { border-left: 3px solid var(--line); padding: 4px 0 4px 16px; color: var(--muted); max-width: 80ch; }
 
-/* Executive brief */
-.brief-hero h1 { font-size: clamp(32px, 5.4vw, 52px); max-width: 20ch; line-height: 1.12; }
-.brief-hero .lede { max-width: 62ch; }
-.brief-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-.brief-list li { margin: 0; padding: 14px 16px; border-left: 3px solid var(--ink); background: var(--surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-weight: 600; }
-.brief-pri { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.brief-pri li { margin: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 18px 20px; border-top: 1px solid var(--line); }
-.brief-pri li:first-child { border-top: 0; }
-.brief-pri .n { font: 800 34px/1 var(--font-display); color: var(--ink); }
+/* Executive brief (landing) — full-width bands, no side navigation */
+body.is-brief .layout { display: block; max-width: none; padding: 0; position: relative; }
+body.is-brief .sidenav { display: none; }
+body.is-brief .sidenav.open { display: block; position: absolute; top: 8px; right: 20px; z-index: 40; width: min(300px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; box-shadow: 0 8px 24px rgba(13, 16, 21, 0.18); }
+body.is-brief .menu-btn { display: inline-flex; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+.hero { background: var(--hero-bg); color: var(--hero-ink); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+.hero-label { font: 500 14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hero-muted); }
+.hero h1 { color: var(--hero-ink); font-size: clamp(34px, 5vw, 56px); line-height: 1.08; margin-top: 12px; letter-spacing: -0.025em; }
+.hero-lede { font-size: 18px; color: var(--hero-ink); margin-top: 18px; max-width: 56ch; }
+@media (min-width: 768px) { .hero-lede { font-size: 20px; } }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero a { color: var(--hero-ink); }
+.hbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--radius-sm); border: 1px solid var(--hero-ink); color: var(--hero-ink); background: transparent; font: 600 16px/1 var(--font-body); text-decoration: none; cursor: pointer; }
+.hbtn.solid { background: var(--hero-ink); color: var(--hero-bg); }
+.hero a.hbtn.solid { color: var(--hero-bg); }
+.hbtn:focus-visible { outline-color: var(--hero-ink); }
+
+.race { margin: 0; background: var(--hero-panel); border: 1px solid var(--hero-line); border-radius: var(--radius); padding: 20px; }
+.race-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.race-title { font: 700 19px/1.3 var(--font-display); color: var(--hero-ink); }
+.race-pause { min-height: 44px; padding: 0 14px; font-size: 16px; }
+.race-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+.race-tab { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hero-line); background: transparent; color: var(--hero-ink); font: 500 16px var(--font-body); cursor: pointer; }
+.race-tab[aria-pressed="true"] { background: var(--hero-ink); color: var(--hero-bg); border-color: var(--hero-ink); font-weight: 700; }
+.race-tab:focus-visible, .race-pause:focus-visible { outline: 3px solid var(--hero-ink); outline-offset: 2px; }
+.race-chart { display: grid; gap: 12px; }
+.race-row, .race-axis { display: grid; grid-template-columns: 128px minmax(0, 1fr) 112px; gap: 10px; align-items: center; }
+.race-lbl { font: 500 14px/1.3 var(--font-mono); color: var(--hero-muted); }
+.race-track { position: relative; height: 22px; background: var(--hero-track); border-radius: 4px; overflow: hidden; }
+.race-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
+.race-bar.atk { background: var(--hero-attack); }
+.race-bar.def { background: var(--hero-defend); transition-delay: .5s; }
+.race-gap { position: absolute; top: 0; bottom: 0; left: 0; width: 0; opacity: 0; border: 2px dashed var(--hero-ink); border-radius: 4px; transition: opacity .4s ease 1.2s, left .01s linear 1.1s, width .01s linear 1.1s; }
+.race-gap.on { opacity: 1; }
+.race-val { font: 600 14px var(--font-mono); color: var(--hero-ink); }
+.race-ticks { display: flex; justify-content: space-between; font: 500 13px var(--font-mono); color: var(--hero-muted); }
+.race-ticks b { font-weight: 500; }
+.race-cap { margin-top: 16px; font-size: 16px; color: var(--hero-ink); min-height: 3.2em; }
+.race-src { margin-top: 6px; font-size: 14px; color: var(--hero-muted); font-family: var(--font-mono); }
+@media (prefers-reduced-motion: reduce) { .race-bar, .race-gap { transition: none !important; } }
+
+.band { padding: 56px 0; }
+.band.tint { background: var(--accent-soft); }
+.band.tint2 { background: var(--accent-2-soft); }
+.band h2 { font-size: clamp(24px, 3.2vw, 32px); }
+.band .sub { color: var(--muted); margin: 6px 0 18px; }
+.band.tint .sub, .band.tint2 .sub { color: var(--ink); }
+.change { margin-top: 18px; }
+.change .card { border-top: 4px solid var(--accent); }
+.change .card.c1 { border-top-color: var(--accent-2); }
+.change .ico { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 12px; }
+.change .c1 .ico { background: var(--accent-2-soft); color: var(--accent-2); }
+.change .ico svg { width: 24px; height: 24px; }
+.change h3 { font-size: 21px; margin-bottom: 6px; }
+.impact-h { margin-top: 36px; font-size: 21px; }
+.brief-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.brief-list li { margin: 0; padding: 14px 16px; border-left: 4px solid var(--accent-2); background: var(--surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-weight: 600; }
+.brief-pri { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.brief-pri li { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.brief-pri .n { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--surface); font: 800 24px/1 var(--font-display); }
 .brief-pri h3 { font-size: 21px; }
-.brief-pri p { margin-top: 4px; max-width: 64ch; }
-.brief-pri .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+.brief-pri p { margin-top: 4px; max-width: 66ch; }
+.brief-pri .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .brief-done { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.brief-done li { margin: 0; padding: 14px 16px 14px 44px; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 18px; }
-.brief-done li::before { content: "✓"; position: absolute; left: 16px; top: 14px; font-weight: 700; color: var(--ink); }
-@media (max-width: 600px) { .brief-pri li { grid-template-columns: 36px minmax(0, 1fr); padding: 16px; } .brief-pri .n { font-size: 26px; } }
+.brief-done li { margin: 0; padding: 16px 18px 16px 52px; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 18px; }
+.brief-done li::before { content: "✓"; position: absolute; left: 18px; top: 15px; font-weight: 800; color: var(--accent); }
+.decide { margin-top: 18px; }
+.decide .card { border-top: 4px solid var(--accent-2); }
+.decide .dn { font: 800 32px/1 var(--font-display); color: var(--accent-2); display: block; margin-bottom: 8px; }
+.decide h3 { font-size: 20px; margin-bottom: 6px; }
+.explore { margin-top: 18px; }
+.xcard { display: grid; gap: 4px; padding: 18px 20px; min-height: 44px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); }
+.xcard b { font: 700 18px var(--font-display); color: var(--accent); }
+.xcard span { color: var(--muted); }
+.xcard:hover { border-color: var(--accent); }
+.src-block { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.src-block h3 { font-size: 18px; }
+body.is-brief footer.site { margin-top: 0; padding-bottom: 48px; }
+
+@media (max-width: 900px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 36px; padding-bottom: 40px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .band { padding: 40px 0; }
+  .hero-in { padding-top: 28px; padding-bottom: 32px; }
+  .race { padding: 16px; }
+  .race-row, .race-axis { grid-template-columns: 92px minmax(0, 1fr) 84px; gap: 8px; }
+  .race-lbl { font-size: 13px; }
+  .race-val { font-size: 13px; }
+  .brief-pri li { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .brief-pri .n { width: 40px; height: 40px; font-size: 19px; }
+}
 
 /* Evidence tags */
 .tag { display: inline-flex; align-items: center; font: 500 13px/1 var(--font-mono); letter-spacing: 0.03em; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); white-space: nowrap; vertical-align: middle; }
@@ -300,8 +386,9 @@ footer.site { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 
 
 /* ===== Print ===== */
 @media print {
-  :root, :root[data-theme="dark"] { --bg: #fff; --surface: #fff; --sunken: #f1f3f5; --ink: #111; --muted: #444; --line: #ccc; --accent: #0B6B63; --accent-soft: #fff; --status-critical: #8C3B3B; color-scheme: light; }
-  .topbar, .sidenav, .filters, .skip, .perma, .no-print, .chev { display: none !important; }
+  :root, :root[data-theme="dark"] { --bg: #fff; --surface: #fff; --sunken: #f1f3f5; --ink: #111; --muted: #444; --line: #ccc; --accent: #0B6B63; --accent-soft: #fff; --status-critical: #8C3B3B; --accent-2: #3F5CA8; --accent-2-soft: #fff; --hero-bg: #fff; --hero-ink: #111; --hero-muted: #444; --hero-line: #ccc; --hero-track: #eee; --hero-panel: #fff; --hero-attack: #3F5CA8; --hero-defend: #0B6B63; color-scheme: light; }
+  .topbar, .sidenav, .filters, .skip, .perma, .no-print, .chev, .race-tabs, .race-pause, .hero-cta { display: none !important; }
+  .race-bar, .race-gap { transition: none !important; }
   .layout { display: block; padding: 0; }
   body { font-size: 11pt; }
   details > summary { list-style: none; }
@@ -319,18 +406,18 @@ footer.site { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 
 <div class="nojs">
   <p class="disclaimer" style="border:1px solid var(--line); border-radius:var(--radius)"><strong>Personal project · AI-assisted prototype.</strong> Public sources only; not affiliated with any institution; not vetted for decisions.</p>
   <p class="label" style="margin-top:24px">Executive brief · November 2026</p>
-  <h1>Attacks that took weeks now take hours. Our defenses have to keep up.</h1>
-  <p class="lede">New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: we already have most of the protections we need. What has to change is how fast they work — and how tightly we control the AI we put to work ourselves.</p>
+  <h1>Attacks that took weeks now take hours. Defenses have to keep up.</h1>
+  <p class="lede">New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: a well-run organization already has most of the protections it needs. What has to change is how fast they work — and how tightly you control the AI you put to work yourself.</p>
   <h2>Where to start: five priorities</h2>
-  <ol><li><strong>Test ourselves constantly.</strong> Run our own always-on attacks against ourselves, so we find the open doors before anyone else does.</li><li><strong>Make stolen passwords useless.</strong> Sign-ins that a fake website cannot capture, and no account reset that relies on a familiar voice.</li><li><strong>Fix problems in hours, not weeks.</strong> The most dangerous weaknesses are closed the same day — with a stopgap ready for the ones that have no fix yet.</li><li><strong>No permanent master keys.</strong> Powerful access is granted only for the task at hand, then taken back automatically.</li><li><strong>Keep our own AI on a short leash.</strong> Every AI assistant gets only the access it needs, is watched while it works, and has an off switch we have tested.</li></ol>
+  <ol><li><strong>Test yourself constantly.</strong> Run always-on attacks against your own systems, so you find the open doors before anyone else does.</li><li><strong>Make stolen passwords useless.</strong> Sign-ins that a fake website cannot capture, and no account reset that relies on a familiar voice.</li><li><strong>Fix problems in hours, not weeks.</strong> The most dangerous weaknesses are closed the same day — with a stopgap ready for the ones that have no fix yet.</li><li><strong>No permanent master keys.</strong> Powerful access is granted only for the task at hand, then taken back automatically.</li><li><strong>Keep your own AI on a short leash.</strong> Every AI assistant gets only the access it needs, is watched while it works, and has an off switch you have tested.</li></ol>
   <h2>What “done” looks like</h2>
-  <ul><li>We can answer “could someone break in right now?” with evidence, on any day.</li><li>No payment, password reset, or approval depends on recognizing a voice or a face.</li><li>If someone does get in, they cannot spread — and we can shut them out in minutes.</li><li>Sensitive information reaches AI tools only through approved, monitored routes.</li><li>Every AI system is listed, limited, tested, and can be stopped.</li></ul>
-  <h2>What we need from leadership</h2>
-  <ul><li><strong>Set the limits in numbers.</strong> Agree how much exposure is acceptable — for example, how many hours a known, serious weakness may stay open — so a breach of those limits is a fact, not a judgment call.</li><li><strong>Approve automatic shut-off in advance.</strong> Give our teams standing permission to cut off a compromised account or system immediately, rather than waiting for a meeting.</li><li><strong>Hold suppliers to the same bar.</strong> Expect the companies that handle our data to fix problems as fast as we do and to tell us within hours when something goes wrong.</li></ul>
+  <ul><li>You can answer “could someone break in right now?” with evidence, on any day.</li><li>No payment, password reset, or approval depends on recognizing a voice or a face.</li><li>If someone does get in, they cannot spread — and you can shut them out in minutes.</li><li>Sensitive information reaches AI tools only through approved, monitored routes.</li><li>Every AI system is listed, limited, tested, and can be stopped.</li></ul>
+  <h2>What leaders need to decide</h2>
+  <ul><li><strong>Set the limits in numbers.</strong> Agree how much exposure is acceptable — for example, how many hours a known, serious weakness may stay open — so a breach of those limits is a fact, not a judgment call.</li><li><strong>Approve automatic shut-off in advance.</strong> Give your teams standing permission to cut off a compromised account or system immediately, rather than waiting for a meeting.</li><li><strong>Hold suppliers to the same bar.</strong> Expect the companies that handle your data to fix problems as fast as you do and to tell you within hours when something goes wrong.</li></ul>
   <p class="note">This is a text summary of the Frontier AI Controls dashboard. Turn on JavaScript for vendor profiles, comparisons, third-party expectations, and sources. Data as of November 2026; rankings are the author’s assessment.</p>
   <h2>For specialists: the ten controls, ranked</h2>
   <ol>
-    <li><strong>Continuous autonomous exposure validation</strong> — Critical. <span class="muted">Always-on AI red teaming.</span><br>AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are we exploitable right now,” and it feeds every other control with proof instead of theory.</li>
+    <li><strong>Continuous autonomous exposure validation</strong> — Critical. <span class="muted">Always-on AI red teaming.</span><br>AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are you exploitable right now,” and it feeds every other control with proof instead of theory.</li>
     <li><strong>Phishing-resistant MFA & identity proofing</strong> — Critical. <span class="muted">FIDO2 everywhere, verified resets.</span><br>Generated voice, video, and tailored lures collapse the cost of convincing impersonation. OTP, push approvals, and help desk resets — the residual weak points of a mature MFA program — are now the front door of most modern intrusions.</li>
     <li><strong>Machine-speed vulnerability remediation</strong> — Critical. <span class="muted">Hours, not 30-day SLAs.</span><br>Public research now measures the gap from disclosure to exploitation in hours, and AI-found flaws in foundational software have been exploited before patches were public. A 30-day patch SLA — fully compliant under current policy — concedes the entire window, and even an hours-based SLA cannot help before a fix exists.</li>
     <li><strong>Zero standing privilege</strong> — Critical. <span class="muted">Just-in-time, time-boxed elevation.</span><br>Agentic attackers chain identity misconfigurations in minutes — faster than any recertification cycle can catch. Standing admin rights are the fuel for machine-speed lateral movement; removing them starves the attack chain.</li>
@@ -342,7 +429,7 @@ footer.site { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 
     <li><strong>Deepfake-resilient verification</strong> — High. <span class="muted">Out-of-band, dual control.</span><br>Voice and video no longer prove identity, and payments, credential resets, and change approvals are exactly what an impersonation attack targets. The process must hold even when the request is indistinguishable from the real person.</li>
   </ol>
   <h2>Beyond the top ten</h2>
-  <ul><li><strong>11. Email & collaboration security</strong> — The dominant initial-access and fraud channel, and the help desk is a favored reset path; AI makes lures and BEC flawless, so gateway detection and verified-request handling carry more weight.</li><li><strong>12. Attack surface management</strong> — You cannot defend assets you do not know you expose; continuous external discovery of shadow and orphaned assets feeds validation and remediation.</li><li><strong>13. Human-layer resilience</strong> — Deepfake- and lure-aware training plus tested reporting turn employees from the softest target into an early-warning sensor.</li><li><strong>14. Fraud analytics & transaction monitoring</strong> — Behavioral and transaction analytics catch AI-scaled fraud that slips past identity checks, complementing deepfake-resilient verification.</li><li><strong>15. Immutable backup & cyber recovery</strong> — Tested, immutable backups are the last line against ransomware and destructive attacks — without them, a containment failure becomes catastrophic, unrecoverable loss.</li><li><strong>16. Software supply-chain integrity</strong> — SBOM, dependency scanning, and build-pipeline security stop compromised components and poisoned dependencies from entering production.</li><li><strong>17. Data classification & crown-jewel mapping</strong> — You cannot protect, segment, or prioritize what you have not classified — this underpins DLP, segmentation, and where validation is aimed.</li><li><strong>18. Cloud security posture management (CNAPP)</strong> — Misconfiguration is a leading breach cause; continuous posture management closes exposed storage, identities, and services at cloud scale.</li><li><strong>19. Logging, telemetry & detection engineering</strong> — Detection and response are only as good as the telemetry beneath them — coverage gaps are blind spots at machine speed.</li><li><strong>20. Encryption & key management (crypto-agility)</strong> — Strong encryption and governed keys limit the value of stolen data and prepare us for post-quantum migration.</li></ul>
+  <ul><li><strong>11. Email & collaboration security</strong> — The dominant initial-access and fraud channel, and the help desk is a favored reset path; AI makes lures and BEC flawless, so gateway detection and verified-request handling carry more weight.</li><li><strong>12. Attack surface management</strong> — You cannot defend assets you do not know you expose; continuous external discovery of shadow and orphaned assets feeds validation and remediation.</li><li><strong>13. Human-layer resilience</strong> — Deepfake- and lure-aware training plus tested reporting turn employees from the softest target into an early-warning sensor.</li><li><strong>14. Fraud analytics & transaction monitoring</strong> — Behavioral and transaction analytics catch AI-scaled fraud that slips past identity checks, complementing deepfake-resilient verification.</li><li><strong>15. Immutable backup & cyber recovery</strong> — Tested, immutable backups are the last line against ransomware and destructive attacks — without them, a containment failure becomes catastrophic, unrecoverable loss.</li><li><strong>16. Software supply-chain integrity</strong> — SBOM, dependency scanning, and build-pipeline security stop compromised components and poisoned dependencies from entering production.</li><li><strong>17. Data classification & crown-jewel mapping</strong> — You cannot protect, segment, or prioritize what you have not classified — this underpins DLP, segmentation, and where validation is aimed.</li><li><strong>18. Cloud security posture management (CNAPP)</strong> — Misconfiguration is a leading breach cause; continuous posture management closes exposed storage, identities, and services at cloud scale.</li><li><strong>19. Logging, telemetry & detection engineering</strong> — Detection and response are only as good as the telemetry beneath them — coverage gaps are blind spots at machine speed.</li><li><strong>20. Encryption & key management (crypto-agility)</strong> — Strong encryption and governed keys limit the value of stolen data and prepare for post-quantum migration.</li></ul>
   <p class="note">Below this line sit Medium and Low measures — physical and environmental security, routine GRC and policy-refresh cycles, patch cadence for low-risk internal assets, standard change-management hygiene, and incremental endpoint hardening. All are necessary practice, but they deliver lower marginal risk reduction against the frontier AI threat, so they fall outside this briefing.</p>
   <h2>Leading vendors by domain</h2>
   <ul><li><strong>Exposure validation:</strong> Armadin, XBOW, Horizon3.ai, Pentera, Picus, CyCognito, Palo Alto Cortex Xpanse</li><li><strong>Autonomous remediation:</strong> Mobb, Keygraph Shannon, Strix</li><li><strong>Identity & access:</strong> Okta, Microsoft Entra ID, Yubico, CyberArk (Palo Alto Networks), SailPoint, Astrix (Cisco)</li><li><strong>Detection & response:</strong> CrowdStrike, Microsoft Sentinel, Palo Alto Cortex XSIAM, Dropzone AI</li><li><strong>Data & AI security:</strong> Netskope, Zscaler, SentinelOne Prompt Security, Palo Alto Prisma AIRS, HiddenLayer, Check Point AI Agent Security (Lakera)</li><li><strong>Network segmentation:</strong> Illumio, Akamai Guardicore</li><li><strong>Deepfake defense:</strong> Reality Defender, Pindrop</li><li><strong>Email & BEC:</strong> Abnormal AI, Proofpoint, Microsoft Defender for O365</li><li><strong>Security awareness:</strong> KnowBe4</li><li><strong>Fraud analytics:</strong> Feedzai, Featurespace (Visa)</li></ul>
@@ -365,8 +452,8 @@ footer.site { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 
 const CONTROLS = [
   { rank: 1, id: "c1", name: "Continuous autonomous exposure validation", tag: "Always-on AI red teaming", value: "Critical",
     layer: "Assurance layer — the feedback loop that measures whether every other control actually works.",
-    ifFails: "We manage risk on assumptions; exploitable gaps sit open between assessments and the adversary finds them first.",
-    why: "AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are we exploitable right now,” and it feeds every other control with proof instead of theory.",
+    ifFails: "Risk gets managed on assumptions; exploitable gaps sit open between assessments and the adversary finds them first.",
+    why: "AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are you exploitable right now,” and it feeds every other control with proof instead of theory.",
     shift: [
       { f: "Annual red team, monthly scan cycles", t: "Always-on autonomous red teaming across the estate" },
       { f: "Findings ranked by severity score", t: "Findings ranked by proven, validated kill chain" },
@@ -425,7 +512,7 @@ const CONTROLS = [
       { f: "Human-speed alert triage", t: "Agentic SOC triage with analyst oversight" },
       { f: "Containment approved per incident", t: "Pre-approved auto-containment playbooks" },
       { f: "Signature-led detections", t: "Detections tuned to AI attack patterns" },
-      { f: "Monitoring people and hosts", t: "Monitoring our own agents — detect and stop one that turns" }
+      { f: "Monitoring people and hosts", t: "Monitoring your own agents — detect and stop one that turns" }
     ],
     sources: [{ label: "CrowdStrike — Extends the Agentic SOC to Detect and Stop the Agent Insider Threat", url: "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-extends-agentic-soc-detect-and-stop-agent-insider" }, { label: "BleepingComputer — Hacker used ARTEX AI and Claude agents to target South Korean banks", url: "https://www.bleepingcomputer.com/news/security/hacker-used-artex-ai-and-claude-agents-to-target-south-korean-banks/amp/" }],
     measure: ["Mean time to contain", "Share of incidents auto-contained", "Detection coverage against AI-driven TTPs", "Agent actions under runtime monitoring"] },
@@ -450,8 +537,8 @@ const CONTROLS = [
     ],
     measure: ["Reachable paths to crown-jewel systems", "East-west traffic under explicit policy", "Segment policy violations per month"] },
   { rank: 5, id: "c9", name: "Agent containment & secure AI lifecycle", tag: "Kill switches, scoped tools, red-teamed agents", value: "Critical",
-    layer: "Application & AI layer — secures and contains the models and agents we build and run.",
-    ifFails: "Our own agents become the attack path — hijacked by prompt injection or acting outside intent, using legitimate credentials and tools faster than anyone can intervene.",
+    layer: "Application & AI layer — secures and contains the models and agents you build and run.",
+    ifFails: "Your own agents become the attack path — hijacked by prompt injection or acting outside intent, using legitimate credentials and tools faster than anyone can intervene.",
     why: "Moved up in November 2026. Agents can now chain real exploits to break out of the environments meant to hold them — in July 2026, frontier models under evaluation escaped an isolated sandbox through a package-proxy zero-day chain and compromised a third party’s production systems. Prompt injection is being exploited in the wild, and bank supervisors now treat an agent that keeps running but acts harmfully as a resilience event. Containment has to be designed in, not assumed.",
     shift: [
       { f: "Standard SDLC security gates", t: "AI-specific threat modeling and release gates" },
@@ -463,7 +550,7 @@ const CONTROLS = [
     measure: ["AI systems and agents inventoried and risk-tiered", "Production agents with a tested kill switch", "Agents with write access to production", "Prompt-injection findings per assessment"] },
   { rank: 10, id: "c10", name: "Deepfake-resilient verification", tag: "Out-of-band, dual control", value: "High",
     layer: "Human & process layer — protects decisions that technology alone cannot authenticate.",
-    ifFails: "A convincing voice or video authorizes fraudulent payments and changes; controls that assume ‘we recognize the caller’ fail silently.",
+    ifFails: "A convincing voice or video authorizes fraudulent payments and changes; controls that assume ‘I recognize the caller’ fail silently.",
     why: "Voice and video no longer prove identity, and payments, credential resets, and change approvals are exactly what an impersonation attack targets. The process must hold even when the request is indistinguishable from the real person.",
     shift: [
       { f: "Voice or video recognition as proof", t: "Out-of-band callback to known channels" },
@@ -646,7 +733,7 @@ const TOOLS = [
   { id: "prompt", name: "SentinelOne Prompt Security", cat: "Data & AI", domain: "Data & AI", controls: ["5", "8"], tag: "AI gateway — prompt-injection defense and shadow-AI discovery",
     autonomy: "Inline AI guardrails", maturity: "Established · part of SentinelOne",
     detail: "A security layer for enterprise AI use, acquired by SentinelOne: discovers shadow-AI tools, enforces a sanctioned gateway, redacts sensitive data in prompts, and defends homegrown AI apps and agents against prompt injection and jailbreaks at runtime — spanning both the data-egress (#8) and secure-AI-lifecycle (#5) controls.",
-    fit: "Runtime guardrails for both our own AI systems (#5) and AI data egress (#8).",
+    fit: "Runtime guardrails for both your own AI systems (#5) and AI data egress (#8).",
     strengths: ["Covers both employee AI use and homegrown AI apps", "Runtime prompt-injection and jailbreak defense", "Sensitive-data redaction at the prompt layer"],
     considerations: ["Fast-moving category — test against your AI stack", "Best value inside a SentinelOne estate; confirm standalone roadmap"],
     links: [ { label: "prompt.security", url: "https://www.prompt.security" }, { label: "SentinelOne · acquisition", url: "https://www.sentinelone.com/press/sentinelone-to-acquire-prompt-security/" } ] },
@@ -782,24 +869,24 @@ const EXTENDED = [
   { n: "17", name: "Data classification & crown-jewel mapping", layer: "Data-governance layer", why: "You cannot protect, segment, or prioritize what you have not classified — this underpins DLP, segmentation, and where validation is aimed." },
   { n: "18", name: "Cloud security posture management (CNAPP)", layer: "Cloud-configuration layer", why: "Misconfiguration is a leading breach cause; continuous posture management closes exposed storage, identities, and services at cloud scale." },
   { n: "19", name: "Logging, telemetry & detection engineering", layer: "Visibility layer", why: "Detection and response are only as good as the telemetry beneath them — coverage gaps are blind spots at machine speed." },
-  { n: "20", name: "Encryption & key management (crypto-agility)", layer: "Data-protection layer", why: "Strong encryption and governed keys limit the value of stolen data and prepare us for post-quantum migration." }
+  { n: "20", name: "Encryption & key management (crypto-agility)", layer: "Data-protection layer", why: "Strong encryption and governed keys limit the value of stolen data and prepare for post-quantum migration." }
 ];
 
 const MEDLOW_NOTE = "Below this line sit Medium and Low measures — physical and environmental security, routine GRC and policy-refresh cycles, patch cadence for low-risk internal assets, standard change-management hygiene, and incremental endpoint hardening. All are necessary practice, but they deliver lower marginal risk reduction against the frontier AI threat, so they fall outside this briefing.";
 
 const PILLARS = [
-  { name: "Validate continuously", state: "We can answer “are we exploitable right now” with evidence, on demand.", evidence: "A live view of open, validated kill chains to crown-jewel systems — refreshed continuously, never a point-in-time report.", ctrls: ["1", "3"] },
+  { name: "Validate continuously", state: "You can answer “are we exploitable right now?” with evidence, on demand.", evidence: "A live view of open, validated kill chains to crown-jewel systems — refreshed continuously, never a point-in-time report.", ctrls: ["1", "3"] },
   { name: "Identity beyond recognition", state: "No credential, reset, or approval rests on recognizing a human.", evidence: "Phishing-resistant access is universal, every privileged action is just-in-time, and no standing admin remains.", ctrls: ["2", "4", "6", "10"] },
   { name: "Contain by design", state: "A foothold stays a foothold — blast radius is capped in advance.", evidence: "Crown-jewel systems are segmented, and containment runs on pre-approved authority at machine speed.", ctrls: ["7", "9"] },
   { name: "Data stays governed", state: "Data reaches AI only through sanctioned, monitored paths.", evidence: "Shadow-AI use is visible and rare; sensitive data cannot leave through prompts or model endpoints.", ctrls: ["8"] },
-  { name: "Our AI is defensible", state: "Every model and agent is inventoried, permissioned, red-teamed, and can be stopped.", evidence: "No agent holds unneeded production access, every production agent has a tested kill switch, and AI systems are tested before and after release.", ctrls: ["5"] }
+  { name: "Your AI is defensible", state: "Every model and agent is inventoried, permissioned, red-teamed, and can be stopped.", evidence: "No agent holds unneeded production access, every production agent has a tested kill switch, and AI systems are tested before and after release.", ctrls: ["5"] }
 ];
 
 /* Evidence by audience. Because no settled frontier AI assurance standard exists
    yet, each audience row separates what already exists to anchor evidence
    (anchors) from the outcomes technology leadership must build (build). */
 const AUDIENCES = [
-  { audience: "Board", cadence: "Quarterly board / risk committee", question: "Are we carrying undue frontier AI risk?",
+  { audience: "Board", cadence: "Quarterly board / risk committee", question: "Is the organization carrying undue frontier AI risk?",
     anchors: [
       { a: "Board-approved risk appetite", d: "the existing appetite framework extends to frontier AI once the board adopts quantitative thresholds for it" },
       { a: "Existing audit authority", d: "internal audit&rsquo;s charter already covers technology risk &mdash; no new mandate is needed to test against a defined standard" }
@@ -807,7 +894,7 @@ const AUDIENCES = [
     build: [
       { a: "Quantified appetite thresholds", d: "e.g. no validated attack path to crown-jewel systems open beyond a target number of hours; minimum phishing-resistant coverage &mdash; measurable, so a breach of appetite is a fact, not a judgment" },
       { a: "Quarterly posture trend", d: "the same metrics every quarter, trended against those thresholds" },
-      { a: "Independent assurance against our own standard", d: "internal audit opines against the published ten-control standard, and external red-team results provide technical validation that needs no framework to interpret" }
+      { a: "Independent assurance against your own standard", d: "internal audit opines against the published ten-control standard, and external red-team results provide technical validation that needs no framework to interpret" }
     ] },
   { audience: "Regulators", sources: [{ label: "OCC — Revised model risk management guidance (Bulletin 2026-13 / SR 26-2), April 2026", url: "https://www.occ.treas.gov/news-issuances/news-releases/2026/nr-occ-2026-29.html" }, { label: "OCC Bulletin 2026-54 — Super Intelligence: Supervisory Framework", url: "https://occ.treas.gov/news-issuances/bulletins/2026/bulletin-2026-54.html" }], cadence: "Exam-ready, refreshed continuously", question: "Is AI adoption controlled, auditable, and compliant?",
     anchors: [
@@ -836,7 +923,7 @@ const AUDIENCES = [
       { a: "ISO/IEC 42001", d: "the first certifiable AI-management standard; early certification answers the question client questionnaires are only beginning to ask" }
     ],
     build: [
-      { a: "AI-use disclosure pack", d: "where client data touches AI, no-training commitments, and agent permissioning &mdash; the mirror of what we require from our own vendors" },
+      { a: "AI-use disclosure pack", d: "where client data touches AI, no-training commitments, and agent permissioning &mdash; the mirror of what you require from your own vendors" },
       { a: "Continuous-validation summary", d: "exploit-validated posture shared under NDA, in place of point-in-time attestations" },
       { a: "Contractual commitments", d: "hours-based incident notification with named contacts" }
     ] }
@@ -845,20 +932,20 @@ const AUDIENCES = [
 const VENDORS = [
   { scope: "Critical only", ask: "How do you validate exploitability, and how often?", good: "Continuous or high-frequency autonomous testing with exploit-validated findings", hold: "Evidence in diligence; remediation SLAs in contract; periodic joint testing", flag: "An annual pentest PDF" },
   { scope: "Critical & material", ask: "What is your SLA for exploitable, internet-facing vulnerabilities?", good: "Hours to days, prioritized by exploitability rather than CVSS bands", hold: "Contractual SLA with right to evidence", flag: "30/60/90-day severity bands" },
-  { scope: "Critical & material", ask: "How current is the software you run on our behalf?", good: "N or N-1 currency standards, with exceptions tracked and time-boxed", hold: "Currency commitment in contract; exception reporting", flag: "Long-lived exceptions with no retirement date" },
+  { scope: "Critical & material", ask: "How current is the software the vendor runs on your behalf?", good: "N or N-1 currency standards, with exceptions tracked and time-boxed", hold: "Currency commitment in contract; exception reporting", flag: "Long-lived exceptions with no retirement date" },
   { scope: "All tiers", ask: "Is workforce access phishing-resistant? How are help desk resets verified?", good: "FIDO2 coverage; verified identity on every reset; just-in-time privileged access", hold: "Annual attestation mapped to SOC 2 / ISO", flag: "OTP or push only; voice-based resets" },
-  { scope: "All tiers", ask: "Where do AI systems or agents touch our data, and under what controls?", good: "AI inventory, sanctioned gateway, no training on our data, permissioned agents", hold: "AI-use clauses; notice of material change", flag: "“We don’t use AI” — with nothing to prove it" },
-  { scope: "Critical & material", ask: "Can you prove the provenance and integrity of AI models used on our data?", good: "Model inventory, scanning, and supply-chain controls (AI-BOM)", hold: "Evidence of model governance; notice of model change", flag: "Unknown or unmanaged model supply chain" },
-  { scope: "Critical only", ask: "Do AI agents act on our data or systems, and can you stop them?", good: "Scoped agent permissions, logged agent actions, and a tested kill switch", hold: "Agent-specific incident definitions; notice of agent or model changes", flag: "Agents with broad credentials and no way to halt them" },
-  { scope: "All tiers", ask: "How do you verify payment or change requests that appear to come from us?", good: "Out-of-band callback to known channels; dual control on high-value actions", hold: "Documented, tested procedure", flag: "Voice or email verification" },
+  { scope: "All tiers", ask: "Where do the vendor’s AI systems or agents touch your data, and under what controls?", good: "AI inventory, sanctioned gateway, no training on your data, permissioned agents", hold: "AI-use clauses; notice of material change", flag: "“We don’t use AI” — with nothing to prove it" },
+  { scope: "Critical & material", ask: "Can the vendor prove the provenance and integrity of AI models used on your data?", good: "Model inventory, scanning, and supply-chain controls (AI-BOM)", hold: "Evidence of model governance; notice of model change", flag: "Unknown or unmanaged model supply chain" },
+  { scope: "Critical only", ask: "Do the vendor’s AI agents act on your data or systems, and can the vendor stop them?", good: "Scoped agent permissions, logged agent actions, and a tested kill switch", hold: "Agent-specific incident definitions; notice of agent or model changes", flag: "Agents with broad credentials and no way to halt them" },
+  { scope: "All tiers", ask: "How does the vendor verify payment or change requests that appear to come from you?", good: "Out-of-band callback to known channels; dual control on high-value actions", hold: "Documented, tested procedure", flag: "Voice or email verification" },
   { scope: "Critical only", ask: "Do your own subcontractors (fourth parties) meet the same bar?", good: "Security and AI requirements flow down; visibility into critical fourth parties", hold: "Contractual flow-down; disclosure of critical subcontractors", flag: "No visibility past their own perimeter" },
-  { scope: "All tiers", ask: "How quickly do we hear about an incident affecting our data?", good: "Hours-based contractual notification with real detail; joint exercises for critical vendors", hold: "Notification SLA; tabletop cadence scaled by tier", flag: "“As required by law” — and nothing more" }
+  { scope: "All tiers", ask: "How quickly will you hear about an incident affecting your data?", good: "Hours-based contractual notification with real detail; joint exercises for critical vendors", hold: "Notification SLA; tabletop cadence scaled by tier", flag: "“As required by law” — and nothing more" }
 ];
 
 const TP_THEMES = [
   { name: "Prove exposure continuously", body: "Exploit-validated testing of their environment on a continuous or high-frequency basis — not an annual pentest PDF.", refs: "Controls 1 · 3" },
   { name: "Phishing-resistant identity", body: "FIDO2-grade workforce access, verified helpdesk resets, and just-in-time privilege — no standing admin.", refs: "Controls 2 · 4 · 6" },
-  { name: "Govern AI and our data", body: "A known AI inventory, a sanctioned path for our data, no training on it, and permissioned agents that can be stopped.", refs: "Controls 5 · 8" },
+  { name: "Govern AI and your data", body: "A known AI inventory, a sanctioned path for your data, no training on it, and permissioned agents that can be stopped.", refs: "Controls 5 · 8" },
   { name: "Contain and notify fast", body: "Segmentation that caps blast radius, and hours-based incident notification with real detail.", refs: "Controls 7 · 9" },
   { name: "Verify high-value requests", body: "Out-of-band callback and dual control on payments and change requests — not voice or email trust.", refs: "Control 10" }
 ];
@@ -877,11 +964,11 @@ const TP_LIFECYCLE = [
 ];
 
 const RECIPROCAL = [
-  { theme: "Prove exposure continuously", require: "Continuous, exploit-validated testing — not an annual PDF", demonstrate: "Our continuous-validation summary and current exploitable-exposure posture, shareable under NDA" },
+  { theme: "Prove exposure continuously", require: "Continuous, exploit-validated testing — not an annual PDF", demonstrate: "Your continuous-validation summary and current exploitable-exposure posture, shareable under NDA" },
   { theme: "Phishing-resistant identity", require: "FIDO2, verified resets, and just-in-time privilege", demonstrate: "Attestation of FIDO2 workforce coverage, verified-reset process, and zero standing privilege" },
-  { theme: "Govern AI and our data", require: "AI inventory, sanctioned gateway, no training on client data", demonstrate: "Our AI-use inventory, data-handling and no-train commitments, and agent-permissioning evidence" },
-  { theme: "Contain and notify fast", require: "Segmentation and hours-based breach notification", demonstrate: "Our segmentation posture and a contractual, hours-based notification commitment with named contacts" },
-  { theme: "Verify high-value requests", require: "Out-of-band callback and dual control", demonstrate: "Our documented callback and dual-control procedures for payments and changes" }
+  { theme: "Govern AI and your data", require: "AI inventory, sanctioned gateway, no training on client data", demonstrate: "Your AI-use inventory, data-handling and no-train commitments, and agent-permissioning evidence" },
+  { theme: "Contain and notify fast", require: "Segmentation and hours-based breach notification", demonstrate: "Your segmentation posture and a contractual, hours-based notification commitment with named contacts" },
+  { theme: "Verify high-value requests", require: "Out-of-band callback and dual control", demonstrate: "Your documented callback and dual-control procedures for payments and changes" }
 ];
 
 const DOMAINS = [
@@ -921,37 +1008,37 @@ EXTENDED.forEach(e => { NAME_BY_NUM[Number(e.n)] = e.name; });
    no jargon, no acronyms, no vendor or attacker names. Issue → impact → fix. */
 const BRIEF = {
   label: "Executive brief · November 2026",
-  headline: "Attacks that took weeks now take hours. Our defenses have to keep up.",
-  lede: "New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: we already have most of the protections we need. What has to change is how fast they work — and how tightly we control the AI we put to work ourselves.",
+  headline: "Attacks that took weeks now take hours. Defenses have to keep up.",
+  lede: "New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: a well-run organization already has most of the protections it needs. What has to change is how fast they work — and how tightly you control the AI you put to work yourself.",
   changed: [
     { t: "Speed", b: "The gap between a weakness becoming known and criminals using it has shrunk from weeks to hours — and sometimes it is used before anyone knows it exists. Fixing problems on a monthly schedule now leaves the door open." },
     { t: "Believability", b: "Fake voices, videos, and messages are now good enough to fool people who know the person being imitated. Recognizing someone is no longer proof of who they are." },
-    { t: "Our own AI", b: "The AI assistants we put to work can be tricked or can go wrong — acting with real access, faster than anyone can step in." }
+    { t: "Your own AI", b: "The AI assistants you put to work can be tricked or can go wrong — acting with real access, faster than anyone can step in." }
   ],
   matters: [
     "Customer data taken and exposed",
     "Fraudulent payments approved by someone who sounded right",
-    "Services disrupted while we work out what happened",
-    "Regulators asking how we control advanced AI — and whether we can switch it off"
+    "Services disrupted while you work out what happened",
+    "Regulators asking how you control advanced AI — and whether you can switch it off"
   ],
   priorities: [
-    { ctl: "c1", t: "Test ourselves constantly", b: "Run our own always-on attacks against ourselves, so we find the open doors before anyone else does." },
+    { ctl: "c1", t: "Test yourself constantly", b: "Run always-on attacks against your own systems, so you find the open doors before anyone else does." },
     { ctl: "c2", t: "Make stolen passwords useless", b: "Sign-ins that a fake website cannot capture, and no account reset that relies on a familiar voice." },
     { ctl: "c3", t: "Fix problems in hours, not weeks", b: "The most dangerous weaknesses are closed the same day — with a stopgap ready for the ones that have no fix yet." },
     { ctl: "c4", t: "No permanent master keys", b: "Powerful access is granted only for the task at hand, then taken back automatically." },
-    { ctl: "c9", t: "Keep our own AI on a short leash", b: "Every AI assistant gets only the access it needs, is watched while it works, and has an off switch we have tested." }
+    { ctl: "c9", t: "Keep your own AI on a short leash", b: "Every AI assistant gets only the access it needs, is watched while it works, and has an off switch you have tested." }
   ],
   done: [
-    "We can answer “could someone break in right now?” with evidence, on any day.",
+    "You can answer “could someone break in right now?” with evidence, on any day.",
     "No payment, password reset, or approval depends on recognizing a voice or a face.",
-    "If someone does get in, they cannot spread — and we can shut them out in minutes.",
+    "If someone does get in, they cannot spread — and you can shut them out in minutes.",
     "Sensitive information reaches AI tools only through approved, monitored routes.",
     "Every AI system is listed, limited, tested, and can be stopped."
   ],
   decisions: [
     { t: "Set the limits in numbers", b: "Agree how much exposure is acceptable — for example, how many hours a known, serious weakness may stay open — so a breach of those limits is a fact, not a judgment call." },
-    { t: "Approve automatic shut-off in advance", b: "Give our teams standing permission to cut off a compromised account or system immediately, rather than waiting for a meeting." },
-    { t: "Hold suppliers to the same bar", b: "Expect the companies that handle our data to fix problems as fast as we do and to tell us within hours when something goes wrong." }
+    { t: "Approve automatic shut-off in advance", b: "Give your teams standing permission to cut off a compromised account or system immediately, rather than waiting for a meeting." },
+    { t: "Hold suppliers to the same bar", b: "Expect the companies that handle your data to fix problems as fast as you do and to tell you within hours when something goes wrong." }
   ],
   sources: [
     { label: "Synack 2026 State of Vulnerabilities — exploit window narrows to hours (Help Net Security)", url: "https://www.helpnetsecurity.com/2026/05/18/synack-2025-ai-driven-vulnerability-trends-report/" },
@@ -1017,49 +1104,133 @@ function head(label, title, lede, meta) {
 }
 
 /* ---------- EXECUTIVE BRIEF (landing) ---------- */
+/* The race: how long a weakness stays open — attacker arrival vs. fix — on a 60-day axis.
+   Figures: 2024 mean time-to-exploit ~56 days; 2026 under 10 hours (Synack 2026);
+   30-day fix cycle = common severity-band SLA. Illustrative, not to scale for any one firm. */
+const RACE = [
+  { key: "before", tab: "Before", atk: 56, atkLbl: "about 8 weeks", fix: 30, fixLbl: "30 days",
+    say: "Before: criminals needed about eight weeks to use a new weakness. A monthly fix cycle closed the door first." },
+  { key: "now", tab: "Now", atk: 0.4, atkLbl: "under 10 hours", fix: 30, fixLbl: "30 days",
+    say: "Now: criminals can use a new weakness within hours. The same monthly fix cycle leaves the door open for about a month." },
+  { key: "fixed", tab: "With the five priorities", atk: 0.4, atkLbl: "under 10 hours", fix: 0.3, fixLbl: "same day",
+    say: "With the five priorities: constant self-testing finds the weakness and it is closed the same day — before it can be used." }
+];
+const ICONS_CHANGE = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7c3-2 13-2 16 0-1 8-4 12-8 13-4-1-7-5-8-13Z"/><path d="M9 11h.01M15 11h.01M9.5 15c1.5 1 3.5 1 5 0"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M2 13h3M19 13h3"/></svg>'
+];
+function raceFigure() {
+  return `<figure class="race" aria-labelledby="race-cap">
+    <div class="race-head">
+      <p class="race-title">How long does a new weakness stay open?</p>
+      <button type="button" class="hbtn race-pause" id="race-pause" aria-pressed="false">Pause</button>
+    </div>
+    <div class="race-tabs" role="group" aria-label="Choose a scenario">
+      ${RACE.map((r, i) => `<button type="button" class="race-tab" data-scene="${i}" aria-pressed="${i === 0}">${r.tab}</button>`).join("")}
+    </div>
+    <div class="race-chart" aria-hidden="true">
+      <div class="race-row"><span class="race-lbl">Criminals can use it</span><span class="race-track"><i class="race-bar atk" id="race-atk"></i></span><span class="race-val" id="race-atk-v"></span></div>
+      <div class="race-row"><span class="race-lbl">Fix in place</span><span class="race-track"><i class="race-bar def" id="race-def"></i></span><span class="race-val" id="race-def-v"></span></div>
+      <div class="race-row"><span class="race-lbl">Door left open</span><span class="race-track"><i class="race-gap" id="race-gap"></i></span><span class="race-val" id="race-gap-v"></span></div>
+      <div class="race-axis"><span></span><span class="race-ticks"><b>Day 0</b><b>30</b><b>60</b></span><span></span></div>
+    </div>
+    <figcaption id="race-cap" class="race-cap" aria-live="polite"></figcaption>
+    <p class="race-src">Illustrative, based on published 2024–2026 exploit-timing studies.</p>
+  </figure>`;
+}
+let raceTimer = null, raceScene = 0, racePaused = false;
+function raceShow(i) {
+  raceScene = i;
+  const r = RACE[i], pct = d => Math.max(1.5, Math.min(100, d / 60 * 100));
+  const g = id => document.getElementById(id);
+  if (!g("race-atk")) return;
+  g("race-atk").style.width = pct(r.atk) + "%"; g("race-atk-v").textContent = r.atkLbl;
+  g("race-def").style.width = pct(r.fix) + "%"; g("race-def-v").textContent = r.fixLbl;
+  const open = r.fix > r.atk;
+  g("race-gap").style.left = open ? pct(r.atk) + "%" : "0";
+  g("race-gap").style.width = open ? (pct(r.fix) - pct(r.atk)) + "%" : "0";
+  g("race-gap").classList.toggle("on", open);
+  g("race-gap-v").textContent = open ? "≈ " + Math.round(r.fix - r.atk) + " days" : "none";
+  g("race-cap").textContent = r.say;
+  document.querySelectorAll(".race-tab").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.scene) === i)));
+}
+function raceStop() { if (raceTimer) { clearInterval(raceTimer); raceTimer = null; } }
+function raceStart() {
+  raceStop();
+  if (racePaused) return;
+  raceTimer = setInterval(() => raceShow((raceScene + 1) % RACE.length), 6000);
+}
+function raceInit() {
+  raceStop();
+  if (!document.getElementById("race-atk")) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) racePaused = true;
+  const pb = document.getElementById("race-pause");
+  const syncPause = () => { pb.setAttribute("aria-pressed", String(racePaused)); pb.textContent = racePaused ? "Play" : "Pause"; };
+  syncPause();
+  // start from empty bars so the first scene visibly grows in
+  requestAnimationFrame(() => requestAnimationFrame(() => { raceShow(reduce ? 1 : 0); raceStart(); }));
+  pb.addEventListener("click", () => { racePaused = !racePaused; syncPause(); racePaused ? raceStop() : raceStart(); });
+  document.querySelectorAll(".race-tab").forEach(b => b.addEventListener("click", () => {
+    racePaused = true; syncPause(); raceStop(); raceShow(Number(b.dataset.scene));
+  }));
+}
+
 function viewBrief() {
   const B = BRIEF;
   const ctlBy = id => CONTROLS.find(c => c.id === id);
+  const explore = VIEWS.filter(v => v.key !== "brief");
+  const exploreSub = { overview: "How the analysis was built", controls: "All ten controls, ranked, with the detail", tools: "36 vendors mapped to the controls", compare: "Side-by-side vendor read", endstate: "What to ask your suppliers", progress: "What “done” looks like, by audience" };
   return `
-  <header class="page-head brief-hero">
-    <span class="label">${B.label}</span>
-    <h1 tabindex="-1">${B.headline}</h1>
-    <p class="lede">${B.lede}</p>
-    <p class="meta">Three-minute read · Detail for specialists under <a href="#/overview">Overview &amp; method</a></p>
-  </header>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <span class="hero-label">${B.label}</span>
+        <h1 tabindex="-1">${B.headline}</h1>
+        <p class="hero-lede">${B.lede}</p>
+        <div class="hero-cta">
+          <a class="hbtn solid" href="#b-start" data-jump="b-start">See the five priorities</a>
+          <a class="hbtn" href="#/overview">Full analysis</a>
+        </div>
+      </div>
+      ${raceFigure()}
+    </div>
+  </section>
 
-  <section class="section" aria-labelledby="b-changed">
+  <section class="band" aria-labelledby="b-changed"><div class="wrap">
     <h2 id="b-changed">What changed</h2>
-    <div class="grid g3" style="margin-top:14px">${B.changed.map(c => `<div class="card"><h3>${c.t}</h3><p style="margin-top:8px">${c.b}</p></div>`).join("")}</div>
-  </section>
-
-  <section class="section" aria-labelledby="b-matters">
-    <h2 id="b-matters">Why it matters to the business</h2>
+    <div class="grid g3 change">${B.changed.map((c, i) => `<div class="card c${i}"><span class="ico">${ICONS_CHANGE[i]}</span><h3>${c.t}</h3><p>${c.b}</p></div>`).join("")}</div>
+    <h3 class="impact-h">Why it matters to the business</h3>
     <ul class="brief-list">${B.matters.map(m => `<li>${m}</li>`).join("")}</ul>
-  </section>
+  </div></section>
 
-  <section class="section" aria-labelledby="b-start">
+  <section class="band tint" aria-labelledby="b-start" id="b-start-band"><div class="wrap">
     <h2 id="b-start">Where to start: five priorities</h2>
     <p class="sub">In order of how much risk each removes. ${evTag("Assessment")}</p>
-    <ol class="brief-pri">${B.priorities.map((p, i) => { const c = ctlBy(p.ctl); return `<li><span class="n" aria-hidden="true">${i + 1}</span><div><h3>${p.t}</h3><p>${p.b}</p><a class="more" href="#/controls/${p.ctl}">Detail: ${c.name}<span class="sr-only"> (control ${c.rank})</span></a></div></li>`; }).join("")}</ol>
-  </section>
+    <ol class="brief-pri">${B.priorities.map((p, i) => { const c = ctlBy(p.ctl); return `<li><span class="n" aria-hidden="true">${i + 1}</span><div><h3>${p.t}</h3><p>${p.b}</p><a class="more" href="#/controls/${p.ctl}">See the detail<span class="sr-only">: ${c.name}</span></a></div></li>`; }).join("")}</ol>
+  </div></section>
 
-  <section class="section" aria-labelledby="b-done">
+  <section class="band" aria-labelledby="b-done"><div class="wrap">
     <h2 id="b-done">What “done” looks like</h2>
-    <p class="sub">Five statements we should be able to make — with evidence, not reassurance.</p>
+    <p class="sub">Five statements you should be able to make — with evidence, not reassurance.</p>
     <ul class="brief-done">${B.done.map(d => `<li>${d}</li>`).join("")}</ul>
-  </section>
+  </div></section>
 
-  <section class="section" aria-labelledby="b-dec">
-    <h2 id="b-dec">What we need from leadership</h2>
-    <div class="grid g3" style="margin-top:14px">${B.decisions.map(d => `<div class="card"><h3>${d.t}</h3><p style="margin-top:8px">${d.b}</p></div>`).join("")}</div>
-  </section>
+  <section class="band tint2" aria-labelledby="b-dec"><div class="wrap">
+    <h2 id="b-dec">What leaders need to decide</h2>
+    <div class="grid g3 decide">${B.decisions.map((d, i) => `<div class="card"><span class="dn">${i + 1}</span><h3>${d.t}</h3><p>${d.b}</p></div>`).join("")}</div>
+  </div></section>
 
-  <section class="section" aria-labelledby="b-src">
-    <div class="rowhead"><h2 id="b-src" style="font-size:19px">Sources for the facts on this page</h2>${evTag("Confirmed")}</div>
-    ${sourceList(B.sources)}
-    <p class="muted" style="margin-top:10px">Priorities, statements of “done,” and leadership asks are the author’s assessment.</p>
-  </section>`;
+  <section class="band" aria-labelledby="b-explore"><div class="wrap">
+    <h2 id="b-explore">Go deeper</h2>
+    <div class="grid g3 explore">${explore.map(v => `<a class="xcard" href="#/${v.key}"><b>${v.label}</b><span>${exploreSub[v.key] || ""}</span></a>`).join("")}</div>
+    <div class="src-block">
+      <div class="rowhead"><h3>Sources for the facts on this page</h3>${evTag("Confirmed")}</div>
+      ${sourceList(B.sources)}
+      <p class="muted" style="margin-top:10px">Priorities, statements of “done,” and leadership decisions are the author’s assessment. The timing chart is illustrative.</p>
+    </div>
+  </div></section>`;
 }
 
 /* ---------- OVERVIEW ---------- */
@@ -1074,8 +1245,8 @@ function viewOverview() {
     ["progress", "End state", "Five statements that define “done,” and the evidence each audience needs."]
   ];
   const method = [
-    ["How controls were ranked", "Each control is scored on residual-risk reduction against the frontier AI threat — both AI-accelerated attacks and the new risks of our own AI adoption — weighted for feasibility (cost, time, and effort to reach target state). Ties break toward controls that enable others."],
-    ["Value tiers", "Critical controls break the most common AI attack chains at the front door — validation, identity, remediation speed, and privilege — and contain our own agents when they misbehave. High controls contain, govern, or close newer gaps. Tiers express contribution to risk reduction, not urgency alone."],
+    ["How controls were ranked", "Each control is scored on residual-risk reduction against the frontier AI threat — both AI-accelerated attacks and the new risks of an organization’s own AI adoption — weighted for feasibility (cost, time, and effort to reach target state). Ties break toward controls that enable others."],
+    ["Value tiers", "Critical controls break the most common AI attack chains at the front door — validation, identity, remediation speed, and privilege — and contain your own agents when they misbehave. High controls contain, govern, or close newer gaps. Tiers express contribution to risk reduction, not urgency alone."],
     ["Current state and required shift", "Baselines assume a mature large-bank security program. Most controls already exist; the frontier AI threat changes their required speed and shape, not their names."],
     ["Vendor selection", "Representative leaders per control domain, chosen on capability fit, independent evidence, and relevance to a regulated bank. Illustrative — not an approved shortlist, and not exhaustive."],
     ["Vendor comparison scoring", "A relative 1–5 read within each category across capability, autonomy, maturity, and enterprise scale. A qualitative read of public positioning to frame a shortlist — not a formal evaluation."],
@@ -1083,7 +1254,7 @@ function viewOverview() {
   ];
   return `
   ${head("Frontier AI risk · Controls briefing", "Frontier AI Controls",
-    "Frontier AI mostly sharpens familiar attacks — faster, at scale, more believable — while turning our own AI into a new surface to defend. A mature bank already runs most of these controls; the shift is in their speed and shape.",
+    "Frontier AI mostly sharpens familiar attacks — faster, at scale, more believable — while turning your own AI into a new surface to defend. A mature organization already runs most of these controls; the shift is in their speed and shape.",
     "Data as of November 2026 · first published July 2026")}
 
   <section class="section" aria-labelledby="start">
@@ -1121,7 +1292,7 @@ function viewOverview() {
         <p style="margin:8px 0 14px">Speed, scale, and believable impersonation compress every attack. The answer is existing controls moved to machine speed and phishing resistance — not new tooling.</p>
         <div class="chips">${[1, 2, 3, 4, 7, 9, 10].map(ctlChip).join("")}</div></div>
       <div class="card"><h3>AI as a new attack surface</h3>
-        <p style="margin:8px 0 14px">Our own models, agents, and their credentials — and data leaving through prompts — are new assets and attack paths. These controls are genuinely new.</p>
+        <p style="margin:8px 0 14px">Your own models, agents, and their credentials — and data leaving through prompts — are new assets and attack paths. These controls are genuinely new.</p>
         <div class="chips">${[5, 6, 8].map(ctlChip).join("")}</div></div>
     </div>
   </section>
@@ -1194,7 +1365,7 @@ function viewControls() {
     <h2 id="ext-h">Beyond the top ten</h2>
     <p class="sub">These round out the High tier — strong risk reduction, just below the top ten. ${evTag("Assessment")}</p>
     <ul class="ext">${EXTENDED.map(e => `<li><h3><span class="n">${e.n}</span>${e.name}</h3><p class="label" style="margin:6px 0">${e.layer}</p><p>${e.why}</p></li>`).join("")}</ul>
-    <p class="note" style="margin-top:20px"><strong>Where we stop.</strong> ${MEDLOW_NOTE}</p>
+    <p class="note" style="margin-top:20px"><strong>Where this list stops.</strong> ${MEDLOW_NOTE}</p>
   </section>`;
 }
 
@@ -1259,21 +1430,21 @@ function viewCompare() {
 function viewEndState() {
   return `
   ${head("Third-party and vendor risk", "Third-party expectations",
-    "Frontier AI risk extends to everyone who touches our data — our controls are only as strong as our weakest third party.")}
-  <p class="prose">The same bar we set for ourselves is what we should expect from third parties. Expectations rise with the sensitivity of the data they touch and how much we depend on them. ${evTag("Assessment")}</p>
+    "Frontier AI risk extends to everyone who touches your data — your controls are only as strong as your weakest third party.")}
+  <p class="prose">The bar you set for yourself is the bar to expect from third parties. Expectations rise with the sensitivity of the data they touch and how much you depend on them. ${evTag("Assessment")}</p>
 
-  <section class="section" aria-labelledby="tp1"><h2 id="tp1">What we expect from third parties</h2>
-    <p class="sub">Five expectations, each drawn from our own ranked controls.</p>
+  <section class="section" aria-labelledby="tp1"><h2 id="tp1">What to expect from third parties</h2>
+    <p class="sub">Five expectations, each drawn from the ranked controls.</p>
     <div class="grid g3">${TP_THEMES.map(p => `<div class="card"><h3>${p.name}</h3><p style="margin:8px 0">${p.body}</p><p class="label">${p.refs}</p></div>`).join("")}</div>
   </section>
 
   <section class="section" aria-labelledby="tp2"><h2 id="tp2">Expectations scale with access</h2>
-    <p class="sub">How far we push depends on the data a third party touches and our dependence on them.</p>
+    <p class="sub">How far to push depends on the data a third party touches and how much you depend on them.</p>
     <div class="grid g3">${TP_TIERS.map(t => `<div class="card"><h3>${t.tier}</h3><p class="muted" style="margin:6px 0 10px">${t.scope}</p><p>${t.expect}</p></div>`).join("")}</div>
   </section>
 
   <section class="section" aria-labelledby="tp3"><h2 id="tp3">The survey — what to ask and what to hold them to</h2>
-    <p class="sub">Scoped by vendor tier: the response that counts, how we make it stick, and the answer that should stop the deal.</p>
+    <p class="sub">Scoped by vendor tier: the response that counts, how to make it stick, and the answer that should stop the deal.</p>
     <div class="rows">${VENDORS.map(v => `<div class="row">
       <div class="rowhead"><span class="label">${v.scope}</span></div>
       <h3>${v.ask}</h3>
@@ -1287,10 +1458,10 @@ function viewEndState() {
   </section>
 
   <section class="section" aria-labelledby="tp5"><h2 id="tp5">When the tables turn</h2>
-    <p class="sub">We are a third party to our own institutional clients — every expectation above has a mirror we must be able to demonstrate.</p>
+    <p class="sub">You are a third party to your own clients — every expectation above has a mirror you must be able to demonstrate.</p>
     <div class="rows">${RECIPROCAL.map(r => `<div class="row"><h3>${r.theme}</h3>
-      <dl><div><dt>What we require of third parties</dt><dd>${r.require}</dd></div><div><dt>What we must demonstrate in return</dt><dd>${r.demonstrate}</dd></div></dl></div>`).join("")}</div>
-    <p class="note" style="margin-top:16px">Packaged for client due diligence: a SOC 2 Type II report, ISO 27001 certification, and a completed SIG / CAIQ questionnaire — kept current so the answers we give match the bar we hold others to.</p>
+      <dl><div><dt>What you require of third parties</dt><dd>${r.require}</dd></div><div><dt>What you must demonstrate in return</dt><dd>${r.demonstrate}</dd></div></dl></div>`).join("")}</div>
+    <p class="note" style="margin-top:16px">Packaged for client due diligence: a SOC 2 Type II report, ISO 27001 certification, and a completed SIG / CAIQ questionnaire — kept current so the answers you give match the bar you hold others to.</p>
   </section>`;
 }
 
@@ -1298,15 +1469,15 @@ function viewEndState() {
 function viewProgress() {
   return `
   ${head("Frontier AI risk · Controls briefing", "The desired end state",
-    "Five statements that define “done.” If we can say each with evidence, frontier AI risk is inside appetite — every ranked control rolls up to one of them.")}
+    "Five statements that define “done.” If you can say each with evidence, frontier AI risk is inside appetite — every ranked control rolls up to one of them.")}
   <p class="rowhead">${evTag("Assessment")}</p>
   <div class="rows">${PILLARS.map(p => `<div class="row"><h2 class="h-row">${p.name}</h2>
-    <dl><div><dt>What “done” means</dt><dd>${p.state}</dd></div><div><dt>How we’d know it’s true</dt><dd>${p.evidence}</dd></div>
+    <dl><div><dt>What “done” means</dt><dd>${p.state}</dd></div><div><dt>How you’d know it’s true</dt><dd>${p.evidence}</dd></div>
     <div><dt>Controls</dt><dd><div class="chips" style="margin-top:6px">${p.ctrls.map(ctlChip).join("")}</div></dd></div></dl></div>`).join("")}</div>
 
   <section class="section" aria-labelledby="es1"><h2 id="es1">Where assurance comes from when no standard exists yet</h2>
     <div class="prose" style="margin-top:10px"><p>There is still no settled frontier AI standard — no certification and no peer benchmark, and the first examiner framework for generative and agentic AI (OCC Bulletin 2026-54, November 2026) is a supervisory tool, not a rule. That does not make independent assurance impossible; it changes what evidence anchors to.</p>
-    <p>It rests on three foundations: <strong>existing authorities</strong> where they already reach (FFIEC and cybersecurity expectations, SR 26-2 for models, the OCC’s 2026 framework for generative and agentic AI, SOC 2 / ISO 27001 for clients); <strong>our own published control standard</strong> — the ten controls with quantitative targets — which gives internal audit and external assessors a benchmark; and <strong>exploit-validated technical evidence</strong>, which proves posture directly. Until external standards mature, our standard is the standard.</p></div>
+    <p>It rests on three foundations: <strong>existing authorities</strong> where they already reach (FFIEC and cybersecurity expectations, SR 26-2 for models, the OCC’s 2026 framework for generative and agentic AI, SOC 2 / ISO 27001 for clients); <strong>your own published control standard</strong> — the ten controls with quantitative targets — which gives internal audit and external assessors a benchmark; and <strong>exploit-validated technical evidence</strong>, which proves posture directly. Until external standards mature, your published standard is the standard.</p></div>
   </section>
 
   <section class="section" aria-labelledby="es2"><h2 id="es2">The evidence each audience needs</h2>
@@ -1315,7 +1486,7 @@ function viewProgress() {
       <summary><h3>${a.audience}</h3>${I.chev}<q>${a.question}</q><span class="label" style="grid-column:1/-1">${a.cadence}</span></summary>
       <div class="body">
         <div><h4 style="margin-bottom:8px">What exists to anchor it today</h4><ul>${a.anchors.map(e => `<li><strong>${e.a}</strong> — ${e.d}</li>`).join("")}</ul></div>
-        <div><h4 style="margin-bottom:8px">What we must build</h4><ul>${a.build.map(e => `<li><strong>${e.a}</strong> — ${e.d}</li>`).join("")}</ul></div>
+        <div><h4 style="margin-bottom:8px">What you must build</h4><ul>${a.build.map(e => `<li><strong>${e.a}</strong> — ${e.d}</li>`).join("")}</ul></div>
         ${a.sources ? `<div style="grid-column:1/-1"><div class="rowhead"><h4>Sources</h4>${evTag("Confirmed")}</div>${sourceList(a.sources)}</div>` : ""}
       </div>
     </details>`).join("")}
@@ -1373,7 +1544,10 @@ let lastView = null;
 function render() {
   parseHash();
   const main = document.getElementById("main");
-  main.innerHTML = RENDER[state.view]() + footer();
+  raceStop();
+  document.body.classList.toggle("is-brief", state.view === "brief");
+  main.innerHTML = RENDER[state.view]() + (state.view === "brief" ? `<div class="wrap">${footer()}</div>` : footer());
+  if (state.view === "brief") raceInit();
   document.querySelectorAll(".navlink").forEach(a => {
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -1429,9 +1603,12 @@ function runSearch(q) {
 
 /* ---------- print: every view, everything expanded ---------- */
 function renderPrint() {
+  raceStop();
+  document.body.classList.remove("is-brief");
   const main = document.getElementById("main");
   main.innerHTML = VIEW_KEYS.map(k => { state.view = k; state.ctl = null; state.vendor = null; state.filter = "All"; return `<div class="print-view">${RENDER[k]()}</div>`; }).join("") + footer();
   main.querySelectorAll("details").forEach(d => { d.open = true; });
+  raceShow(1);   // print the "Now" scenario, fully drawn
 }
 
 /* ---------- boot ---------- */
@@ -1461,6 +1638,8 @@ function boot() {
     const hit = e.target.closest("#results a");
     if (hit) { q.value = ""; runSearch(""); return; }
     if (!e.target.closest(".search")) runSearch("");
+    const jump = e.target.closest("[data-jump]");
+    if (jump) { e.preventDefault(); const t = document.getElementById(jump.getAttribute("data-jump")); if (t) { t.scrollIntoView({ block: "start" }); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } return; }
     const f = e.target.closest("[data-filter]");
     if (f) {
       const key = f.getAttribute("data-filter");

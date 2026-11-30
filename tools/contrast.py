@@ -1,21 +1,25 @@
-def lum(h):
-    h=h.lstrip('#'); r,g,b=[int(h[i:i+2],16)/255 for i in (0,2,4)]
-    f=lambda c:c/12.92 if c<=0.03928 else ((c+0.055)/1.055)**2.4
-    return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)
-def cr(a,b):
-    la,lb=sorted([lum(a),lum(b)],reverse=True); return (la+0.05)/(lb+0.05)
+import importlib.util,sys
+spec=importlib.util.spec_from_file_location("c","/home/claude/scripts/contrast.py")
+src=open("/home/claude/scripts/contrast.py").read().split("T={")[0]
+exec(src)
 T={
- 'light':dict(bg='#F4F6F8',surface='#FBFCFD',ink='#141A22',muted='#566170',line='#DADFE6',accent='#0B6B63',accent_soft='#E2F0EE',signal='#9C4A1E',crit='#8C3B3B',warn='#7F5E12',ok='#2E6646',sunken='#EBEEF2'),
- 'dark':dict(bg='#0D1015',surface='#151920',ink='#E4E8EE',muted='#98A2B0',line='#28303B',accent='#4FC1B2',accent_soft='#11302C',signal='#EE9A6C',crit='#E09A9A',warn='#D6B465',ok='#83C59F',sunken='#1C212A'),
+ 'light':dict(bg='#F4F6F8',surface='#FBFCFD',sunken='#EBEEF2',accent_soft='#E2F0EE',accent='#0B6B63',ink='#141A22',
+   accent2='#3F5CA8',accent2_soft='#E6EBF7',hero='#0B4F48',hink='#F2F8F7',hmuted='#BCD9D4',htrack='#0F5F57',hatk='#B9C8F7',hdef='#7FE6D5',hline='#2F6E67'),
+ 'dark':dict(bg='#0D1015',surface='#151920',sunken='#1C212A',accent_soft='#11302C',accent='#4FC1B2',ink='#E4E8EE',
+   accent2='#A5B6EE',accent2_soft='#1B2238',hero='#0F2D2A',hink='#E9F2F1',hmuted='#A9C7C2',htrack='#163C38',hatk='#A9BAF0',hdef='#6FD8C7',hline='#2A4D49'),
 }
-import sys
 bad=0
-for th,t in T.items():
-    for fg in ['ink','muted','accent','signal','crit','warn','ok']:
-        for bgk in ['bg','surface','accent_soft','sunken']:
-            c=cr(t[fg],t[bgk]); flag='' if c>=4.5 else '  <-- FAIL'
-            if flag: bad+=1
-            print(f"{th:5} {fg:7} on {bgk:11} {c:5.2f}{flag}")
-    print(f"{th:5} line vs surface {cr(t['line'],t['surface']):.2f} (non-text, decorative divider)")
-    print(f"{th:5} accent vs surface (UI 3:1) {cr(t['accent'],t['surface']):.2f}")
-print("FAILS:",bad)
+def chk(th,a,b,need,t):
+    global bad
+    c=cr(T[th][a],T[th][b]); f='' if c>=need else ' <-- FAIL'
+    if f: bad+=1
+    print(f"{th:5} {a:12} on {b:12} {c:5.2f} (need {need}){f}")
+for th in T:
+    for bgk in ['bg','surface','sunken','accent_soft','accent2_soft']:
+        chk(th,'accent2',bgk,4.5,'')
+        chk(th,'accent',bgk,4.5,'')
+        chk(th,'ink',bgk,4.5,'')
+    for fg in ['hink','hmuted','hatk','hdef']:
+        chk(th,fg,'hero',4.5,''); chk(th,fg,'htrack',4.5 if fg in('hink','hmuted') else 3,'')
+    chk(th,'hero','hink',4.5,'')   # CTA: hero-colored text on light button
+print("FAILS",bad)

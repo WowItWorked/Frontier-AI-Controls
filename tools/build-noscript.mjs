@@ -23,7 +23,7 @@ const out = `
   <ol>${BRIEF.priorities.map(p => `<li><strong>${p.t}.</strong> ${p.b}</li>`).join("")}</ol>
   <h2>What “done” looks like</h2>
   <ul>${BRIEF.done.map(d => `<li>${d}</li>`).join("")}</ul>
-  <h2>What we need from leadership</h2>
+  <h2>What leaders need to decide</h2>
   <ul>${BRIEF.decisions.map(d => `<li><strong>${d.t}.</strong> ${d.b}</li>`).join("")}</ul>
   <p class="note">This is a text summary of the Frontier AI Controls dashboard. Turn on JavaScript for vendor profiles, comparisons, third-party expectations, and sources. Data as of November 2026; rankings are the author’s assessment.</p>
   <h2>For specialists: the ten controls, ranked</h2>
