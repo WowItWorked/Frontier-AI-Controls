@@ -4,444 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frontier AI Controls</title>
-<meta name="description" content="The security controls that most reduce frontier-AI risk for a large regulated bank — ranked by risk-reduction value, with vendors mapped to each. Updated November 2026.">
-<meta name="color-scheme" content="light dark">
+<meta name="description" content="An interactive dashboard of the security controls that most reduce frontier-AI risk for a large regulated bank — ranked by risk-reduction value, with vendors mapped to each.">
 <meta property="og:title" content="Frontier AI Controls">
 <meta property="og:site_name" content="Emerging Tech Risk">
-<meta property="og:description" content="The security controls that most reduce frontier-AI risk for a large regulated bank — ranked by risk-reduction value, with vendors mapped to each. Updated November 2026.">
+<meta property="og:description" content="An interactive dashboard of the security controls that most reduce frontier-AI risk for a large regulated bank — ranked by risk-reduction value, with vendors mapped to each.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emergingtechrisk.com/Frontier-AI-Controls/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Frontier AI Controls">
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
 <!-- ============================================================================
-     Frontier AI Controls — interactive dashboard (single file, no build step).
-     • Content: the DATA section of the <script> below. Edit, then re-run
-       `node tools/build-noscript.mjs` to refresh the no-JavaScript summary.
-     • Design: tokens and rules live in DESIGN.md; CSS uses only those tokens.
+     Frontier AI security controls brief — interactive dashboard.
+     Self-contained: no build step, no dependencies. Open this file in a browser.
+
+     HOW TO EDIT
+     -----------
+     • All content lives in the DATA section (search "===== DATA =====").
+       Controls, vendors, comparison scores, third-party expectations, and the
+       end-state pillars are plain JS objects/arrays — edit them and reload.
+     • Design tokens (colors, fonts, radii) live in the :root block below.
+     • View rendering lives in the RENDER section. Each view has its own
+       function (viewOverview, viewControls, viewTools, viewCompare,
+       viewEndState, viewProgress).
      ========================================================================== -->
-<script>(function(){try{var p=new URLSearchParams(location.search).get("theme");var t=(p==="dark"||p==="light")?p:localStorage.getItem("fac-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+
 <style>
-/* ===== Fonts (self-hosted, SIL OFL 1.1 — see fonts/LICENSE-*.txt) ===== */
-@font-face { font-family: "Manrope"; src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+/* ---- Typefaces (Google Fonts) ---- */
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300..800;1,400..600&family=Source+Serif+4:opsz,wght@8..60,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
-/* ===== Tokens — see DESIGN.md. Use only these. ===== */
 :root {
-  --bg: #F4F6F8; --surface: #FBFCFD; --sunken: #EBEEF2;
-  --ink: #141A22; --muted: #566170; --line: #DADFE6;
-  --accent: #0B6B63; --accent-soft: #E2F0EE;
-  --signal: #9C4A1E;
-  --status-critical: #8C3B3B; --status-warn: #7F5E12; --status-ok: #2E6646;
-  --accent-2: #3F5CA8; --accent-2-soft: #E6EBF7;
-  --hero-bg: #0B4F48; --hero-ink: #F2F8F7; --hero-muted: #BCD9D4; --hero-line: #2F6E67; --hero-track: #0F5F57; --hero-panel: #093F3A; --hero-attack: #B9C8F7; --hero-defend: #7FE6D5;
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --radius: 10px; --radius-sm: 6px;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #0D1015; --surface: #151920; --sunken: #1C212A;
-  --ink: #E4E8EE; --muted: #98A2B0; --line: #28303B;
-  --accent: #4FC1B2; --accent-soft: #11302C;
-  --signal: #EE9A6C;
-  --status-critical: #E09A9A; --status-warn: #D6B465; --status-ok: #83C59F;
-  --accent-2: #A5B6EE; --accent-2-soft: #1B2238;
-  --hero-bg: #0F2D2A; --hero-ink: #E9F2F1; --hero-muted: #A9C7C2; --hero-line: #2A4D49; --hero-track: #163C38; --hero-panel: #0A201E; --hero-attack: #A9BAF0; --hero-defend: #6FD8C7;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0D1015; --surface: #151920; --sunken: #1C212A;
-    --ink: #E4E8EE; --muted: #98A2B0; --line: #28303B;
-    --accent: #4FC1B2; --accent-soft: #11302C;
-    --signal: #EE9A6C;
-    --status-critical: #E09A9A; --status-warn: #D6B465; --status-ok: #83C59F;
-    --accent-2: #A5B6EE; --accent-2-soft: #1B2238;
-    --hero-bg: #0F2D2A; --hero-ink: #E9F2F1; --hero-muted: #A9C7C2; --hero-line: #2A4D49; --hero-track: #163C38; --hero-panel: #0A201E; --hero-attack: #A9BAF0; --hero-defend: #6FD8C7;
-    color-scheme: dark;
-  }
-}
-
-/* ===== Base ===== */
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-wrap: break-word; }
-@media (min-width: 768px) { body { font-size: 17px; } }
-h1, h2, h3, h4 { font-family: var(--font-display); color: var(--ink); line-height: 1.25; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -0.02em; }
-h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; }
-h3 { font-size: 19px; font-weight: 700; }
-h4 { font-size: 16px; font-weight: 700; }
-p { margin: 0; }
-a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-ul, ol { margin: 0; padding-left: 1.2em; }
-li + li { margin-top: 6px; }
-.mono, .label { font-family: var(--font-mono); }
-.label { font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.muted { color: var(--muted); }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--surface); color: var(--accent); padding: 12px 16px; border: 2px solid var(--accent); border-radius: var(--radius-sm); }
-.skip:focus { top: 8px; }
-
-/* ===== Layout shell ===== */
-.disclaimer { background: var(--sunken); border-bottom: 1px solid var(--line); padding: 10px 20px; font-size: 16px; color: var(--ink); }
-.disclaimer strong { font-weight: 600; }
-.topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
-.topbar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 20px; min-height: 64px; }
-.brand { display: flex; flex-direction: column; line-height: 1.2; text-decoration: none; color: var(--ink); margin-right: auto; min-height: 44px; justify-content: center; }
-.brand b { font-family: var(--font-display); font-weight: 800; font-size: 18px; }
-.brand span { font-family: var(--font-mono); font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--muted); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 500 16px/1 var(--font-body); cursor: pointer; text-decoration: none; }
-.btn:hover { border-color: var(--ink); }
-.btn[aria-pressed="true"], .btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-.btn svg { width: 18px; height: 18px; }
-.search { position: relative; flex: 0 1 320px; }
-.search input { width: 100%; min-height: 44px; padding: 0 12px 0 38px; border: 1px solid var(--muted); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 16px var(--font-body); }
-.search input::placeholder { color: var(--muted); opacity: 1; }
-.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
-.results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(13, 16, 21, 0.12); max-height: 60vh; overflow: auto; padding: 6px; }
-.results[hidden] { display: none; }
-.results a { display: block; padding: 10px 12px; min-height: 44px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); }
-.results a:hover, .results a:focus-visible { background: var(--sunken); }
-.results small { display: block; color: var(--muted); font-size: 16px; }
-.results p { padding: 10px 12px; color: var(--muted); }
-
-.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; padding: 28px 20px 64px; }
-.sidenav { position: sticky; top: 92px; align-self: start; }
-.sidenav ul { list-style: none; padding: 0; margin: 0; }
-.sidenav li + li { margin-top: 2px; }
-.navlink { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; font-weight: 500; border-left: 3px solid transparent; }
-.navlink:hover { background: var(--sunken); }
-.navlink[aria-current="page"] { background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
-.menu-btn { display: none; }
-main { min-width: 0; }
-
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 16px; }
-  .sidenav { position: static; display: none; margin-bottom: 16px; }
-  .sidenav.open { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; }
-  .menu-btn { display: inline-flex; }
-  .search { flex: 1 1 100%; order: 5; }
-  .topbar-in { flex-wrap: wrap; }
+  /* --- Brand core --- */
+  --brand-orange:#F58025; --brand-orange-600:#E06E14; --brand-orange-700:#C75E0B; --brand-orange-100:#FDEAD7; --brand-orange-050:#FEF6EE;
+  --brand-blue:#0069AA; --brand-blue-600:#005A93; --brand-blue-700:#004A79; --brand-blue-100:#D7EBF5; --brand-blue-050:#EFF7FB;
+  --brand-navy:#10314F; --brand-navy-700:#0B2438; --brand-navy-900:#07182A;
+  /* --- Neutrals --- */
+  --gray-000:#FFFFFF; --gray-025:#FAFAFA; --gray-050:#F4F5F6; --gray-100:#E9EBED; --gray-200:#D7DBDF;
+  --gray-300:#BCC2C8; --gray-400:#97A0A8; --gray-500:#6B747C; --gray-600:#4D555C; --gray-700:#353B41;
+  --gray-800:#23282C; --gray-900:#14171A;
+  /* --- Semantic fg / bg / line --- */
+  --fg-1:var(--gray-900); --fg-2:var(--gray-600); --fg-3:var(--gray-500); --fg-onbrand:#FFFFFF; --fg-link:var(--brand-blue);
+  --bg-1:#FFFFFF; --bg-2:var(--gray-050); --bg-3:var(--gray-100); --bg-brand:var(--brand-navy);
+  --line-1:var(--gray-200); --line-2:var(--gray-300); --line-focus:var(--brand-blue);
+  /* --- Status --- */
+  --success:#1B7F4B; --success-bg:#E7F4EC; --success-line:#BFE0CC;
+  --warning:#B5740A; --warning-bg:#FBF1DD; --warning-line:#ECD3A0;
+  --danger:#C0392B; --danger-bg:#FBEAE8; --danger-line:#EFC4BF;
+  --info:#0069AA; --info-bg:#EFF7FB; --info-line:#C5E2F0;
+  /* --- Risk severity --- */
+  --risk-critical:#8E1B12; --risk-critical-bg:#F7E4E2;
+  --risk-high:#C0392B; --risk-high-bg:#FBEAE8;
+  --risk-medium:#B5740A; --risk-medium-bg:#FBF1DD;
+  --risk-low:#1B7F4B; --risk-low-bg:#E7F4EC;
+  --risk-info:#6B747C; --risk-info-bg:#F4F5F6;
+  /* --- Type families --- */
+  --font-sans:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* --- Radii --- */
+  --radius-xs:2px; --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --radius-xl:16px; --radius-pill:999px;
+  /* --- Elevation --- */
+  --shadow-xs:0 1px 2px rgba(16,49,79,0.06);
+  --shadow-sm:0 1px 3px rgba(16,49,79,0.08), 0 1px 2px rgba(16,49,79,0.06);
+  --shadow-md:0 4px 10px rgba(16,49,79,0.08), 0 2px 4px rgba(16,49,79,0.06);
+  --shadow-lg:0 12px 28px rgba(16,49,79,0.12), 0 4px 8px rgba(16,49,79,0.06);
 }
 
-.tier-inline { display: none; }
-@media (max-width: 600px) {
-  .topbar { position: static; }
-  html { scroll-padding-top: 12px; }
-  .topbar-in { padding: 8px 16px; gap: 8px; }
-  .btn-txt { display: none; }
-  .btn { padding: 0 10px; }
-  .disclaimer { padding: 8px 16px; }
-  .layout { padding-left: 16px; padding-right: 16px; }
-  .ctl > summary { grid-template-columns: 34px minmax(0, 1fr) 24px; gap: 10px; padding: 14px; }
-  .ctl > summary .rank { font-size: 24px; }
-  .tier-wide { display: none; }
-  .tier-inline { display: block; margin-top: 8px; }
-  .ctl-body { padding: 4px 14px 18px; }
-  .priority-top { padding: 18px 16px 14px; }
-  .priority li a { padding: 12px 16px; grid-template-columns: 30px minmax(0, 1fr); }
-  .priority li a .tier { grid-column: 2; justify-self: start; }
-}
+html, body { margin:0; background:var(--bg-2); }
+* { box-sizing:border-box; }
+a { color:inherit; }
 
-/* ===== Page furniture ===== */
-.page-head { margin-bottom: 28px; }
-.page-head .label { display: block; margin-bottom: 8px; }
-.lede { font-size: 18px; color: var(--ink); max-width: 68ch; margin-top: 12px; }
-@media (min-width: 768px) { .lede { font-size: 20px; } }
-.meta { margin-top: 12px; font-size: 14px; color: var(--muted); font-family: var(--font-mono); }
-.section { margin-top: 40px; }
-.section > h2 { margin-bottom: 6px; }
-.section > .sub { color: var(--muted); margin-bottom: 16px; max-width: 72ch; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-.grid { display: grid; gap: 16px; }
-.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.prose { max-width: 72ch; }
-.prose p + p { margin-top: 12px; }
-.note { border-left: 3px solid var(--line); padding: 4px 0 4px 16px; color: var(--muted); max-width: 80ch; }
+/* ---- Mobile top bar / menu / search (shown only <=900px) ---- */
+.m-only { display:none; }
+.m-bar { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--brand-navy); color:#fff; }
+.m-iconbtn { display:grid; place-items:center; width:38px; height:38px; flex:none; background:rgba(255,255,255,0.08); border:none; border-radius:var(--radius-sm); color:#fff; cursor:pointer; padding:0; }
+.m-iconbtn:active { background:rgba(255,255,255,0.16); }
+.m-drawer a { border-radius:0 !important; margin-bottom:0 !important; padding:13px 16px !important; border-bottom:1px solid rgba(255,255,255,0.07); }
+.m-search input:focus { outline:none; border-color:var(--brand-orange); }
 
-/* Executive brief (landing) — full-width bands, no side navigation */
-body.is-brief .layout { display: block; max-width: none; padding: 0; position: relative; }
-body.is-brief .sidenav { display: none; }
-body.is-brief .sidenav.open { display: block; position: absolute; top: 8px; right: 20px; z-index: 40; width: min(300px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; box-shadow: 0 8px 24px rgba(13, 16, 21, 0.18); }
-body.is-brief .menu-btn { display: inline-flex; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
-
-.hero { background: var(--hero-bg); color: var(--hero-ink); }
-.hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
-.hero-label { font: 500 14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hero-muted); }
-.hero h1 { color: var(--hero-ink); font-size: clamp(34px, 5vw, 56px); line-height: 1.08; margin-top: 12px; letter-spacing: -0.025em; }
-.hero-lede { font-size: 18px; color: var(--hero-ink); margin-top: 18px; max-width: 56ch; }
-@media (min-width: 768px) { .hero-lede { font-size: 20px; } }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hero a { color: var(--hero-ink); }
-.hbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--radius-sm); border: 1px solid var(--hero-ink); color: var(--hero-ink); background: transparent; font: 600 16px/1 var(--font-body); text-decoration: none; cursor: pointer; }
-.hbtn.solid { background: var(--hero-ink); color: var(--hero-bg); }
-.hero a.hbtn.solid { color: var(--hero-bg); }
-.hbtn:focus-visible { outline-color: var(--hero-ink); }
-
-.race { margin: 0; background: var(--hero-panel); border: 1px solid var(--hero-line); border-radius: var(--radius); padding: 20px; }
-.race-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.race-title { font: 700 19px/1.3 var(--font-display); color: var(--hero-ink); }
-.race-pause { min-height: 44px; padding: 0 14px; font-size: 16px; }
-.race-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
-.race-tab { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hero-line); background: transparent; color: var(--hero-ink); font: 500 16px var(--font-body); cursor: pointer; }
-.race-tab[aria-pressed="true"] { background: var(--hero-ink); color: var(--hero-bg); border-color: var(--hero-ink); font-weight: 700; }
-.race-tab:focus-visible, .race-pause:focus-visible { outline: 3px solid var(--hero-ink); outline-offset: 2px; }
-.race-chart { display: grid; gap: 12px; }
-.race-row, .race-axis { display: grid; grid-template-columns: 128px minmax(0, 1fr) 112px; gap: 10px; align-items: center; }
-.race-lbl { font: 500 14px/1.3 var(--font-mono); color: var(--hero-muted); }
-.race-track { position: relative; height: 22px; background: var(--hero-track); border-radius: 4px; overflow: hidden; }
-.race-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
-.race-bar.atk { background: var(--hero-attack); }
-.race-bar.def { background: var(--hero-defend); transition-delay: .5s; }
-.race-gap { position: absolute; top: 0; bottom: 0; left: 0; width: 0; opacity: 0; border: 2px dashed var(--hero-ink); border-radius: 4px; transition: opacity .4s ease 1.2s, left .01s linear 1.1s, width .01s linear 1.1s; }
-.race-gap.on { opacity: 1; }
-.race-val { font: 600 14px var(--font-mono); color: var(--hero-ink); }
-.race-ticks { display: flex; justify-content: space-between; font: 500 13px var(--font-mono); color: var(--hero-muted); }
-.race-ticks b { font-weight: 500; }
-.race-cap { margin-top: 16px; font-size: 16px; color: var(--hero-ink); min-height: 3.2em; }
-.race-src { margin-top: 6px; font-size: 14px; color: var(--hero-muted); font-family: var(--font-mono); }
-@media (prefers-reduced-motion: reduce) { .race-bar, .race-gap { transition: none !important; } }
-
-.band { padding: 56px 0; }
-.band.tint { background: var(--accent-soft); }
-.band.tint2 { background: var(--accent-2-soft); }
-.band h2 { font-size: clamp(24px, 3.2vw, 32px); }
-.band .sub { color: var(--muted); margin: 6px 0 18px; }
-.band.tint .sub, .band.tint2 .sub { color: var(--ink); }
-.change { margin-top: 18px; }
-.change .card { border-top: 4px solid var(--accent); }
-.change .card.c1 { border-top-color: var(--accent-2); }
-.change .ico { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 12px; }
-.change .c1 .ico { background: var(--accent-2-soft); color: var(--accent-2); }
-.change .ico svg { width: 24px; height: 24px; }
-.change h3 { font-size: 21px; margin-bottom: 6px; }
-.impact-h { margin-top: 36px; font-size: 21px; }
-.brief-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.brief-list li { margin: 0; padding: 14px 16px; border-left: 4px solid var(--accent-2); background: var(--surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-weight: 600; }
-.brief-pri { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.brief-pri li { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.brief-pri .n { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--surface); font: 800 24px/1 var(--font-display); }
-.brief-pri h3 { font-size: 21px; }
-.brief-pri p { margin-top: 4px; max-width: 66ch; }
-.brief-pri .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.brief-done { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.brief-done li { margin: 0; padding: 16px 18px 16px 52px; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 18px; }
-.brief-done li::before { content: "✓"; position: absolute; left: 18px; top: 15px; font-weight: 800; color: var(--accent); }
-.decide { margin-top: 18px; }
-.decide .card { border-top: 4px solid var(--accent-2); }
-.decide .dn { font: 800 32px/1 var(--font-display); color: var(--accent-2); display: block; margin-bottom: 8px; }
-.decide h3 { font-size: 20px; margin-bottom: 6px; }
-.explore { margin-top: 18px; }
-.xcard { display: grid; gap: 4px; padding: 18px 20px; min-height: 44px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); }
-.xcard b { font: 700 18px var(--font-display); color: var(--accent); }
-.xcard span { color: var(--muted); }
-.xcard:hover { border-color: var(--accent); }
-.src-block { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
-.src-block h3 { font-size: 18px; }
-body.is-brief footer.site { margin-top: 0; padding-bottom: 48px; }
-
+/* ---- Responsive (ported from prototype) ---- */
 @media (max-width: 900px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 36px; padding-bottom: 40px; }
+  [data-r="shell"] { flex-direction:column !important; height:auto !important; min-height:100vh !important; overflow:visible !important; }
+  [data-r="side"] { display:none !important; }
+  .m-only { display:block; position:sticky; top:0; z-index:40; box-shadow:var(--shadow-md); }
+  [data-r="main"] { height:auto !important; }
+  [data-r="scroll"] { overflow-y:visible !important; }
+  [data-r="search"] { display:none !important; }
+  [style*="grid-template-columns:repeat(2"] { grid-template-columns:1fr !important; }
+  [style*="grid-template-columns:repeat(3"] { grid-template-columns:1fr !important; }
+  [style*="grid-template-columns:repeat(5"] { grid-template-columns:1fr !important; }
+  [style*="grid-template-columns:repeat(4,1fr)"] { grid-template-columns:1fr 1fr !important; }
+  [style*="minmax(380px,430px)"] { grid-template-columns:1fr !important; }
+  [style*="grid-template-columns:1fr 1fr"] { grid-template-columns:1fr !important; }
+  [style*="grid-template-columns:240px 1fr 128px 176px 26px"] { grid-template-columns:1fr !important; gap:10px !important; }
+  [style*="grid-template-columns:1.2fr 1fr 1fr"] { grid-template-columns:1fr !important; }
+  [data-r="scrollx"] { overflow-x:auto !important; overflow-y:hidden !important; -webkit-overflow-scrolling:touch; }
+  [data-r="scrollx"] > * { min-width:660px; }
 }
-@media (max-width: 600px) {
-  .wrap { padding-left: 16px; padding-right: 16px; }
-  .band { padding: 40px 0; }
-  .hero-in { padding-top: 28px; padding-bottom: 32px; }
-  .race { padding: 16px; }
-  .race-row, .race-axis { grid-template-columns: 92px minmax(0, 1fr) 84px; gap: 8px; }
-  .race-lbl { font-size: 13px; }
-  .race-val { font-size: 13px; }
-  .brief-pri li { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 16px; }
-  .brief-pri .n { width: 40px; height: 40px; font-size: 19px; }
-}
-
-/* Evidence tags */
-.tag { display: inline-flex; align-items: center; font: 500 13px/1 var(--font-mono); letter-spacing: 0.03em; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); white-space: nowrap; vertical-align: middle; }
-.tier { display: inline-flex; align-items: center; font: 600 13px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.tier.critical { color: var(--status-critical); border-color: currentColor; }
-
-/* Start-here priority block (overview) */
-.priority { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.priority-top { padding: 22px 22px 18px; border-bottom: 1px solid var(--line); }
-.priority-top .rank { font: 700 44px/1 var(--font-display); color: var(--ink); }
-.priority-top h3 { font-size: 24px; margin-top: 6px; }
-.priority ol { list-style: none; padding: 0; margin: 0; }
-.priority li { margin: 0; border-top: 1px solid var(--line); }
-.priority li:first-child { border-top: 0; }
-.priority li a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 22px; min-height: 52px; color: var(--ink); text-decoration: none; }
-.priority li a:hover .nm { text-decoration: underline; }
-.priority .n { font: 600 18px var(--font-mono); color: var(--muted); }
-.priority .nm { font-weight: 600; }
-
-/* Controls */
-.ctl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.ctl + .ctl { margin-top: 10px; }
-.ctl > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 18px; min-height: 64px; }
-.ctl > summary::-webkit-details-marker { display: none; }
-.ctl > summary .rank { font: 700 30px/1 var(--font-display); color: var(--ink); text-align: center; }
-.ctl > summary h2 { font-size: 19px; letter-spacing: -0.01em; }
-.ctl-body h3, .vnd-body h3 { font-size: 16px; }
-.ctl > summary .tagline { display: block; color: var(--muted); font-size: 16px; margin-top: 2px; }
-.ctl > summary .right { display: flex; align-items: center; gap: 10px; }
-.chev { width: 20px; height: 20px; color: var(--muted); transition: none; flex: none; }
-details[open] > summary .chev { transform: rotate(180deg); }
-.ctl-body { padding: 4px 18px 22px; border-top: 1px solid var(--line); display: grid; gap: 22px; }
-.ctl-body > :first-child { margin-top: 18px; }
-.why { font-size: 18px; max-width: 72ch; }
-.kv { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-.kv > div { background: var(--sunken); border-radius: var(--radius-sm); padding: 14px 16px; }
-.kv h4 { margin-bottom: 4px; }
-.shift { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.shift li { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 10px; align-items: center; }
-.shift .from { color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
-.shift .to { font-weight: 600; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
-.shift .arr { color: var(--muted); text-align: center; }
-@media (max-width: 560px) { .shift li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .shift .arr { transform: rotate(90deg); justify-self: start; padding-left: 12px; } }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--surface); font-size: 16px; }
-.chip:hover { border-color: var(--muted); }
-.chip .k { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; }
-.perma { font-family: var(--font-mono); font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
-.sources { list-style: none; padding: 0; margin: 0; }
-.sources li { margin: 0; padding: 0; }
-.sources a { display: inline-block; padding: 10px 0; min-height: 44px; }
-.card h3 a, .priority-top h3 a { display: inline-flex; align-items: center; min-height: 44px; }
-.cmp-v a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
-.sources li + li { border-top: 1px solid var(--line); }
-.rowhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
-
-.ext { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-.ext li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-.ext .n { font: 600 15px var(--font-mono); color: var(--muted); margin-right: 8px; }
-
-/* Vendors */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.vendors { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items: start; }
-.vnd { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.vnd > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; min-height: 64px; }
-.vnd > summary::-webkit-details-marker { display: none; }
-.vnd > summary h2 { font-size: 18px; }
-.vnd > summary .tagline { grid-column: 1 / -1; color: var(--muted); font-size: 16px; }
-.vnd > summary .facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 14px var(--font-mono); color: var(--muted); }
-.vnd-body { border-top: 1px solid var(--line); padding: 16px 18px 20px; display: grid; gap: 18px; }
-.vnd-body ul { padding-left: 1.1em; }
-.cols2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-
-/* Compare */
-.cmp { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-.cmp-row { display: grid; grid-template-columns: minmax(160px, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
-.cmp-row:first-child { border-top: 0; }
-.cmp-head { background: var(--sunken); }
-.cmp-head span { font: 500 13px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.cmp-v a { font-weight: 600; }
-.cmp-v small { display: block; color: var(--muted); font: 13px var(--font-mono); }
-.score { display: flex; align-items: center; gap: 8px; }
-.score .dl { display: none; font: 13px var(--font-mono); color: var(--muted); min-width: 96px; }
-.bar { display: inline-flex; gap: 3px; }
-.bar i { width: 12px; height: 12px; border-radius: 2px; background: var(--sunken); border: 1px solid var(--line); }
-.bar i.on { background: var(--ink); border-color: var(--ink); }
-.score b { font: 600 15px var(--font-mono); }
-@media (max-width: 760px) {
-  .cmp-head { display: none; }
-  .cmp-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .score .dl { display: inline-block; }
+@media (max-width: 560px) {
+  [data-r="scroll"] [style*="display:grid"] > * { min-width:0; }
+  [data-r="scroll"] [style*="display:grid"] { overflow-wrap:anywhere; }
+  [style*="grid-template-columns:repeat(4,1fr)"] { grid-template-columns:1fr !important; }
+  [style*="padding:28px"] { padding:16px !important; }
+  [data-r="scrollx"] > * { min-width:600px; }
 }
 
-/* Tables-as-lists (third party, end state) */
-.rows { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.row { display: grid; gap: 10px 20px; padding: 16px 18px; border-top: 1px solid var(--line); }
-.row:first-child { border-top: 0; }
-.row dt, .row .k { font: 500 13px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.row dd { margin: 2px 0 0; }
-.row dl { margin: 0; display: grid; gap: 12px 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-.row h3, .row .h-row { font-size: 18px; }
-.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); counter-reset: s; }
-.steps li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; counter-increment: s; }
-.steps li::before { content: "0" counter(s); display: block; font: 600 14px var(--font-mono); color: var(--muted); margin-bottom: 6px; }
-.aud > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 64px; }
-.aud > summary::-webkit-details-marker { display: none; }
-.aud > summary q { grid-column: 1 / -1; color: var(--muted); }
-.aud .body { border-top: 1px solid var(--line); padding: 16px 18px 20px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-.aud ul { list-style: none; padding: 0; }
-.aud li { padding-left: 0; }
-.aud + .aud { margin-top: 10px; }
-
-footer.site { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 20px; color: var(--muted); font-size: 16px; max-width: 80ch; }
-
-/* ===== No-JS summary ===== */
-.nojs { max-width: 860px; margin: 0 auto; padding: 24px 20px 64px; }
-.nojs h1 { margin-bottom: 12px; }
-.nojs h2 { margin: 36px 0 12px; }
-.nojs ol > li { margin-top: 14px; }
-.nojs .note { margin: 16px 0; }
-
-/* ===== Print ===== */
-@media print {
-  :root, :root[data-theme="dark"] { --bg: #fff; --surface: #fff; --sunken: #f1f3f5; --ink: #111; --muted: #444; --line: #ccc; --accent: #0B6B63; --accent-soft: #fff; --status-critical: #8C3B3B; --accent-2: #3F5CA8; --accent-2-soft: #fff; --hero-bg: #fff; --hero-ink: #111; --hero-muted: #444; --hero-line: #ccc; --hero-track: #eee; --hero-panel: #fff; --hero-attack: #3F5CA8; --hero-defend: #0B6B63; color-scheme: light; }
-  .topbar, .sidenav, .filters, .skip, .perma, .no-print, .chev, .race-tabs, .race-pause, .hero-cta { display: none !important; }
-  .race-bar, .race-gap { transition: none !important; }
-  .layout { display: block; padding: 0; }
-  body { font-size: 11pt; }
-  details > summary { list-style: none; }
-  details::details-content { content-visibility: visible; display: block; }
-  .print-view { break-before: page; }
-  .print-view:first-child { break-before: auto; }
-  .ctl, .vnd, .row, .steps li { break-inside: avoid; }
-  a { color: inherit; }
+/* ---- Executive brief (landing page; same tokens as the rest of the dashboard) ---- */
+.xb { padding:28px; display:grid; gap:28px; max-width:1280px; margin:0 auto; }
+.xb-hero { background:var(--brand-navy); color:#fff; border-radius:var(--radius-md); padding:44px 44px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:40px; align-items:center; }
+.xb-kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--brand-orange); }
+.xb-hero h1 { font-family:var(--font-serif); font-size:clamp(30px,3.6vw,44px); font-weight:700; line-height:1.15; letter-spacing:-0.01em; margin:12px 0 0; }
+.xb-lede { font-size:17px; line-height:1.65; color:rgba(255,255,255,0.86); margin-top:16px; }
+.xb-cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+.xb-btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border-radius:var(--radius-sm); font-size:15px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,0.5); color:#fff; background:transparent; text-decoration:none; }
+.xb-btn.solid { background:var(--brand-orange); border-color:var(--brand-orange); color:var(--brand-navy-900); }
+.xb-cmp { background:var(--brand-navy-700); border:1px solid rgba(255,255,255,0.12); border-radius:var(--radius-md); padding:22px; }
+.xb-cmp-t { font-family:var(--font-serif); font-size:18px; font-weight:700; }
+.xb-cmp-s { font-size:12.5px; color:rgba(255,255,255,0.7); margin-top:4px; }
+.xb-scn { margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12); }
+.xb-scn-h { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+.xb-scn-h b { font-size:14px; }
+.xb-scn-h span { font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.04em; text-transform:uppercase; }
+.xb-row { display:grid; grid-template-columns:118px minmax(0,1fr) 96px; gap:10px; align-items:center; margin-top:8px; font-size:12.5px; color:rgba(255,255,255,0.78); }
+.xb-track { height:12px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; }
+.xb-track i { display:block; height:100%; border-radius:3px; }
+.xb-track i.atk { background:var(--brand-orange); }
+.xb-track i.fix { background:var(--brand-blue-100); }
+.xb-row em { font-style:normal; font-family:var(--font-mono); font-size:12px; color:#fff; }
+.xb-cmp-src { font-size:11.5px; color:rgba(255,255,255,0.6); margin-top:14px; }
+.xb-h { font-size:20px; font-weight:700; color:var(--fg-1); font-family:var(--font-serif); }
+.xb-sub { font-size:14px; color:var(--fg-3); margin-top:3px; }
+.xb-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:14px; }
+.xb-card { background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:22px 24px; }
+.xb-card h3 { font-size:17px; font-weight:700; color:var(--fg-1); margin:0 0 8px; }
+.xb-card p { font-size:15px; line-height:1.6; color:var(--fg-2); margin:0; }
+.xb-impacts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.xb-impacts div { background:#fff; border:1px solid var(--line-1); border-left:4px solid var(--brand-orange); border-radius:var(--radius-sm); padding:14px 16px; font-size:15px; font-weight:600; color:var(--fg-1); line-height:1.45; }
+.xb-pri { list-style:none; margin:14px 0 0; padding:0; background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); }
+.xb-pri li { display:grid; grid-template-columns:64px minmax(0,1fr); gap:14px; padding:20px 24px; border-top:1px solid var(--line-1); }
+.xb-pri li:first-child { border-top:0; }
+.xb-pri .n { font-family:var(--font-serif); font-size:38px; font-weight:700; color:var(--brand-orange); line-height:1; }
+.xb-pri h3 { font-size:18px; font-weight:700; color:var(--fg-1); margin:0; }
+.xb-pri p { font-size:15.5px; line-height:1.6; color:var(--fg-2); margin:4px 0 0; max-width:820px; }
+.xb-more { display:inline-flex; align-items:center; gap:6px; min-height:36px; margin-top:6px; font-size:14px; font-weight:700; color:var(--brand-blue); cursor:pointer; }
+.xb-done { display:grid; gap:10px; margin-top:14px; }
+.xb-done div { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-sm); padding:14px 18px; font-size:16px; line-height:1.5; color:var(--fg-1); }
+.xb-dec .card-n { font-family:var(--font-serif); font-size:30px; font-weight:700; color:var(--brand-navy); line-height:1; display:block; margin-bottom:8px; }
+.xb-dec .xb-card { border-top:3px solid var(--brand-navy); }
+.xb-go { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.xb-go a { display:block; background:#fff; border:1px solid var(--line-1); border-left:4px solid var(--brand-blue); border-radius:var(--radius-sm); padding:16px 18px; cursor:pointer; text-decoration:none; }
+.xb-go a b { display:block; font-size:15.5px; color:var(--brand-blue); }
+.xb-go a span { display:block; font-size:13.5px; color:var(--fg-3); margin-top:3px; }
+.xb-go a:hover { border-color:var(--brand-blue); }
+.xb-src { font-size:12.5px; color:var(--fg-3); line-height:1.6; border-top:1px solid var(--line-1); padding-top:16px; }
+.xb-src a { color:var(--brand-blue); }
+@media (max-width: 900px) {
+  .xb-hero { grid-template-columns:1fr; padding:32px 26px; gap:28px; }
+  .xb-cards, .xb-go { grid-template-columns:1fr; }
+  .xb-impacts { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .xb { padding:16px; gap:24px; }
+  .xb-hero { padding:26px 20px; }
+  .xb-impacts { grid-template-columns:1fr; }
+  .xb-row { grid-template-columns:86px minmax(0,1fr) 78px; }
+  .xb-pri li { grid-template-columns:40px minmax(0,1fr); padding:18px; }
+  .xb-pri .n { font-size:30px; }
 }
 </style>
 </head>
 <body>
 <!-- NOSCRIPT:START -->
 <noscript>
-<div class="nojs">
-  <p class="disclaimer" style="border:1px solid var(--line); border-radius:var(--radius)"><strong>Personal project · AI-assisted prototype.</strong> Public sources only; not affiliated with any institution; not vetted for decisions.</p>
-  <p class="label" style="margin-top:24px">Executive brief · November 2026</p>
+<div style="max-width:860px; margin:0 auto; padding:24px 20px 64px; font-family:system-ui, sans-serif; line-height:1.6; color:#14171A;">
+  <p style="background:#FBF1DD; border:1px solid #ECD3A0; border-radius:6px; padding:10px 14px;"><strong>Prototype — for demonstration purposes only.</strong> Content has not been fully vetted and should not be relied upon for decision-making purposes.</p>
+  <p style="margin-top:24px; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#6B747C;">Executive brief · November 2026</p>
   <h1>Attacks that took weeks now take hours. Defenses have to keep up.</h1>
-  <p class="lede">New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: a well-run organization already has most of the protections it needs. What has to change is how fast they work — and how tightly you control the AI you put to work yourself.</p>
+  <p style="font-size:18px;">New artificial intelligence lets criminals find weak spots, break in, and spread through systems far faster and more cheaply than before. The good news: a well-run organization already has most of the protections it needs. What has to change is how fast they work — and how tightly you control the AI you put to work yourself.</p>
   <h2>Where to start: five priorities</h2>
   <ol><li><strong>Test yourself constantly.</strong> Run always-on attacks against your own systems, so you find the open doors before anyone else does.</li><li><strong>Make stolen passwords useless.</strong> Sign-ins that a fake website cannot capture, and no account reset that relies on a familiar voice.</li><li><strong>Fix problems in hours, not weeks.</strong> The most dangerous weaknesses are closed the same day — with a stopgap ready for the ones that have no fix yet.</li><li><strong>No permanent master keys.</strong> Powerful access is granted only for the task at hand, then taken back automatically.</li><li><strong>Keep your own AI on a short leash.</strong> Every AI assistant gets only the access it needs, is watched while it works, and has an off switch you have tested.</li></ol>
   <h2>What “done” looks like</h2>
   <ul><li>You can answer “could someone break in right now?” with evidence, on any day.</li><li>No payment, password reset, or approval depends on recognizing a voice or a face.</li><li>If someone does get in, they cannot spread — and you can shut them out in minutes.</li><li>Sensitive information reaches AI tools only through approved, monitored routes.</li><li>Every AI system is listed, limited, tested, and can be stopped.</li></ul>
   <h2>What leaders need to decide</h2>
   <ul><li><strong>Set the limits in numbers.</strong> Agree how much exposure is acceptable — for example, how many hours a known, serious weakness may stay open — so a breach of those limits is a fact, not a judgment call.</li><li><strong>Approve automatic shut-off in advance.</strong> Give your teams standing permission to cut off a compromised account or system immediately, rather than waiting for a meeting.</li><li><strong>Hold suppliers to the same bar.</strong> Expect the companies that handle your data to fix problems as fast as you do and to tell you within hours when something goes wrong.</li></ul>
-  <p class="note">This is a text summary of the Frontier AI Controls dashboard. Turn on JavaScript for vendor profiles, comparisons, third-party expectations, and sources. Data as of November 2026; rankings are the author’s assessment.</p>
+  <p style="color:#4D555C;">This is a text summary of the Frontier AI Controls dashboard. Turn on JavaScript for vendor profiles, comparisons, third-party expectations, and sources. Data as of November 2026; rankings are the author’s assessment.</p>
   <h2>For specialists: the ten controls, ranked</h2>
   <ol>
-    <li><strong>Continuous autonomous exposure validation</strong> — Critical. <span class="muted">Always-on AI red teaming.</span><br>AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are you exploitable right now,” and it feeds every other control with proof instead of theory.</li>
-    <li><strong>Phishing-resistant MFA & identity proofing</strong> — Critical. <span class="muted">FIDO2 everywhere, verified resets.</span><br>Generated voice, video, and tailored lures collapse the cost of convincing impersonation. OTP, push approvals, and help desk resets — the residual weak points of a mature MFA program — are now the front door of most modern intrusions.</li>
-    <li><strong>Machine-speed vulnerability remediation</strong> — Critical. <span class="muted">Hours, not 30-day SLAs.</span><br>Public research now measures the gap from disclosure to exploitation in hours, and AI-found flaws in foundational software have been exploited before patches were public. A 30-day patch SLA — fully compliant under current policy — concedes the entire window, and even an hours-based SLA cannot help before a fix exists.</li>
-    <li><strong>Zero standing privilege</strong> — Critical. <span class="muted">Just-in-time, time-boxed elevation.</span><br>Agentic attackers chain identity misconfigurations in minutes — faster than any recertification cycle can catch. Standing admin rights are the fuel for machine-speed lateral movement; removing them starves the attack chain.</li>
-    <li><strong>Agent containment & secure AI lifecycle</strong> — Critical. <span class="muted">Kill switches, scoped tools, red-teamed agents.</span><br>Moved up in November 2026. Agents can now chain real exploits to break out of the environments meant to hold them — in July 2026, frontier models under evaluation escaped an isolated sandbox through a package-proxy zero-day chain and compromised a third party’s production systems. Prompt injection is being exploited in the wild, and bank supervisors now treat an agent that keeps running but acts harmfully as a resilience event. Containment has to be designed in, not assumed.</li>
-    <li><strong>Non-human identity governance</strong> — High. <span class="muted">Keys, service accounts, agent credentials.</span><br>Service accounts, API keys, and AI-agent credentials outnumber people many times over and are the least-governed identities in the estate. Every new agent deployment multiplies them — and each ungoverned credential is a ready-made attack path. Agent credentials now warrant the same rigor as privileged human accounts.</li>
-    <li><strong>AI-aware detection & autonomous response</strong> — High. <span class="muted">Pre-approved containment at machine speed.</span><br>Lateral movement at machine speed outruns any human triage queue. If containment requires a meeting, it happens after the data is gone — response authority has to be decided before the incident, not during it.</li>
-    <li><strong>Egress & shadow-AI data controls</strong> — High. <span class="muted">Prompt-level DLP, sanctioned gateway.</span><br>Sensitive data now leaves through prompts and model APIs, not just email and removable media. Unsanctioned AI use is invisible to legacy DLP — and banning it merely pushes it further out of sight.</li>
-    <li><strong>Identity-based microsegmentation</strong> — High. <span class="muted">Blast-radius limits per workload.</span><br>Swarming attacks exploit flat internal paths — one foothold becomes many in minutes. Segmentation is the control that caps the blast radius when, not if, something gets in.</li>
-    <li><strong>Deepfake-resilient verification</strong> — High. <span class="muted">Out-of-band, dual control.</span><br>Voice and video no longer prove identity, and payments, credential resets, and change approvals are exactly what an impersonation attack targets. The process must hold even when the request is indistinguishable from the real person.</li>
+    <li><strong>Continuous autonomous exposure validation</strong> — Critical. <span style="color:#4D555C;">Always-on AI red teaming.</span><br>AI attack agents probe every path in parallel, around the clock — a point-in-time pentest measures last quarter’s risk. Continuous autonomous validation is the one control that answers “are you exploitable right now,” and it feeds every other control with proof instead of theory.</li>
+    <li><strong>Phishing-resistant MFA & identity proofing</strong> — Critical. <span style="color:#4D555C;">FIDO2 everywhere, verified resets.</span><br>Generated voice, video, and tailored lures collapse the cost of convincing impersonation. OTP, push approvals, and help desk resets — the residual weak points of a mature MFA program — are now the front door of most modern intrusions.</li>
+    <li><strong>Machine-speed vulnerability remediation</strong> — Critical. <span style="color:#4D555C;">Hours, not 30-day SLAs.</span><br>Public research now measures the gap from disclosure to exploitation in hours, and AI-found flaws in foundational software have been exploited before patches were public. A 30-day patch SLA — fully compliant under current policy — concedes the entire window, and even an hours-based SLA cannot help before a fix exists.</li>
+    <li><strong>Zero standing privilege</strong> — Critical. <span style="color:#4D555C;">Just-in-time, time-boxed elevation.</span><br>Agentic attackers chain identity misconfigurations in minutes — faster than any recertification cycle can catch. Standing admin rights are the fuel for machine-speed lateral movement; removing them starves the attack chain.</li>
+    <li><strong>Agent containment & secure AI lifecycle</strong> — Critical. <span style="color:#4D555C;">Kill switches, scoped tools, red-teamed agents.</span><br>Moved up in November 2026. Agents can now chain real exploits to break out of the environments meant to hold them — in July 2026, frontier models under evaluation escaped an isolated sandbox through a package-proxy zero-day chain and compromised a third party’s production systems. Prompt injection is being exploited in the wild, and bank supervisors now treat an agent that keeps running but acts harmfully as a resilience event. Containment has to be designed in, not assumed.</li>
+    <li><strong>Non-human identity governance</strong> — High. <span style="color:#4D555C;">Keys, service accounts, agent credentials.</span><br>Service accounts, API keys, and AI-agent credentials outnumber people many times over and are the least-governed identities in the estate. Every new agent deployment multiplies them — and each ungoverned credential is a ready-made attack path. Agent credentials now warrant the same rigor as privileged human accounts.</li>
+    <li><strong>AI-aware detection & autonomous response</strong> — High. <span style="color:#4D555C;">Pre-approved containment at machine speed.</span><br>Lateral movement at machine speed outruns any human triage queue. If containment requires a meeting, it happens after the data is gone — response authority has to be decided before the incident, not during it.</li>
+    <li><strong>Egress & shadow-AI data controls</strong> — High. <span style="color:#4D555C;">Prompt-level DLP, sanctioned gateway.</span><br>Sensitive data now leaves through prompts and model APIs, not just email and removable media. Unsanctioned AI use is invisible to legacy DLP — and banning it merely pushes it further out of sight.</li>
+    <li><strong>Identity-based microsegmentation</strong> — High. <span style="color:#4D555C;">Blast-radius limits per workload.</span><br>Swarming attacks exploit flat internal paths — one foothold becomes many in minutes. Segmentation is the control that caps the blast radius when, not if, something gets in.</li>
+    <li><strong>Deepfake-resilient verification</strong> — High. <span style="color:#4D555C;">Out-of-band, dual control.</span><br>Voice and video no longer prove identity, and payments, credential resets, and change approvals are exactly what an impersonation attack targets. The process must hold even when the request is indistinguishable from the real person.</li>
   </ol>
   <h2>Beyond the top ten</h2>
   <ul><li><strong>11. Email & collaboration security</strong> — The dominant initial-access and fraud channel, and the help desk is a favored reset path; AI makes lures and BEC flawless, so gateway detection and verified-request handling carry more weight.</li><li><strong>12. Attack surface management</strong> — You cannot defend assets you do not know you expose; continuous external discovery of shadow and orphaned assets feeds validation and remediation.</li><li><strong>13. Human-layer resilience</strong> — Deepfake- and lure-aware training plus tested reporting turn employees from the softest target into an early-warning sensor.</li><li><strong>14. Fraud analytics & transaction monitoring</strong> — Behavioral and transaction analytics catch AI-scaled fraud that slips past identity checks, complementing deepfake-resilient verification.</li><li><strong>15. Immutable backup & cyber recovery</strong> — Tested, immutable backups are the last line against ransomware and destructive attacks — without them, a containment failure becomes catastrophic, unrecoverable loss.</li><li><strong>16. Software supply-chain integrity</strong> — SBOM, dependency scanning, and build-pipeline security stop compromised components and poisoned dependencies from entering production.</li><li><strong>17. Data classification & crown-jewel mapping</strong> — You cannot protect, segment, or prioritize what you have not classified — this underpins DLP, segmentation, and where validation is aimed.</li><li><strong>18. Cloud security posture management (CNAPP)</strong> — Misconfiguration is a leading breach cause; continuous posture management closes exposed storage, identities, and services at cloud scale.</li><li><strong>19. Logging, telemetry & detection engineering</strong> — Detection and response are only as good as the telemetry beneath them — coverage gaps are blind spots at machine speed.</li><li><strong>20. Encryption & key management (crypto-agility)</strong> — Strong encryption and governed keys limit the value of stolen data and prepare for post-quantum migration.</li></ul>
-  <p class="note">Below this line sit Medium and Low measures — physical and environmental security, routine GRC and policy-refresh cycles, patch cadence for low-risk internal assets, standard change-management hygiene, and incremental endpoint hardening. All are necessary practice, but they deliver lower marginal risk reduction against the frontier AI threat, so they fall outside this briefing.</p>
+  <p style="color:#4D555C;">Below this line sit Medium and Low measures — physical and environmental security, routine GRC and policy-refresh cycles, patch cadence for low-risk internal assets, standard change-management hygiene, and incremental endpoint hardening. All are necessary practice, but they deliver lower marginal risk reduction against the frontier AI threat, so they fall outside this briefing.</p>
   <h2>Leading vendors by domain</h2>
   <ul><li><strong>Exposure validation:</strong> Armadin, XBOW, Horizon3.ai, Pentera, Picus, CyCognito, Palo Alto Cortex Xpanse</li><li><strong>Autonomous remediation:</strong> Mobb, Keygraph Shannon, Strix</li><li><strong>Identity & access:</strong> Okta, Microsoft Entra ID, Yubico, CyberArk (Palo Alto Networks), SailPoint, Astrix (Cisco)</li><li><strong>Detection & response:</strong> CrowdStrike, Microsoft Sentinel, Palo Alto Cortex XSIAM, Dropzone AI</li><li><strong>Data & AI security:</strong> Netskope, Zscaler, SentinelOne Prompt Security, Palo Alto Prisma AIRS, HiddenLayer, Check Point AI Agent Security (Lakera)</li><li><strong>Network segmentation:</strong> Illumio, Akamai Guardicore</li><li><strong>Deepfake defense:</strong> Reality Defender, Pindrop</li><li><strong>Email & BEC:</strong> Abnormal AI, Proofpoint, Microsoft Defender for O365</li><li><strong>Security awareness:</strong> KnowBe4</li><li><strong>Fraud analytics:</strong> Feedzai, Featurespace (Visa)</li></ul>
-  <p class="note">Vendor lists are illustrative, not an approved shortlist. Capabilities are as reported by vendors and public sources.</p>
+  <p style="color:#4D555C;">Vendor lists are illustrative, not an approved shortlist. Capabilities are as reported by vendors and public sources.</p>
 </div>
 </noscript>
 <!-- NOSCRIPT:END -->
-<div id="app"></div>
+<div id="root"></div>
+
 <script>
-/* ========================================================================== *
- *  ===== DATA =====  Everything the dashboard shows. Edit here.              *
- * ========================================================================== */
 "use strict";
 
 /* ========================================================================== *
@@ -459,7 +229,6 @@ const CONTROLS = [
       { f: "Findings ranked by severity score", t: "Findings ranked by proven, validated kill chain" },
       { f: "Point-in-time assessment report", t: "Continuous, decision-grade evidence of posture" }
     ],
-    sources: [{ label: "Synack 2026 State of Vulnerabilities — exploit window narrows to hours (Help Net Security)", url: "https://www.helpnetsecurity.com/2026/05/18/synack-2025-ai-driven-vulnerability-trends-report/" }, { label: "CSA — AI-Accelerated Exploitation and Asymmetric Vulnerability Velocity (DBIR 2026 analysis)", url: "https://labs.cloudsecurityalliance.org/research/ai-accelerated-exploitation-systemic-risk-v1/" }],
     measure: ["Share of the estate under continuous validation", "Median time from exposure to validated finding", "Open validated kill chains to crown-jewel systems"] },
   { rank: 2, id: "c2", name: "Phishing-resistant MFA & identity proofing", tag: "FIDO2 everywhere, verified resets", value: "Critical",
     layer: "Identity perimeter — the first barrier between an outside attacker and an inside foothold.",
@@ -481,7 +250,6 @@ const CONTROLS = [
       { f: "Manual tickets and fix research", t: "Auto-generated fixes, verified by re-test" },
       { f: "Waiting for the vendor patch", t: "Pre-disclosure playbooks — compensating controls, virtual patching, early fixes via vendor programs" }
     ],
-    sources: [{ label: "CSA — PHP2Shell: Exploitation Before Disclosure for an AI-Found Flaw", url: "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/10/CSA_research_note_php2shell_pre_disclosure_exploitation_20261023-csa-styled.pdf" }, { label: "FS-ISAC — Updated Sector Risk Advisory: Preparing the Enterprise for AI-Enabled Vulnerability Discovery (July 2026)", url: "https://www.fsisac.com/knowledge/updated-sector-risk-advisory-preparing-the-enterprise-for-ai-enabled-vulnerability-discovery" }],
     measure: ["Median time-to-remediate validated exploitable findings", "Share of fixes auto-generated and merged", "Age of oldest internet-facing exploitable exposure", "Time to deploy compensating controls on a zero-day"] },
   { rank: 4, id: "c4", name: "Zero standing privilege", tag: "Just-in-time, time-boxed elevation", value: "Critical",
     layer: "Privilege layer — limits what any single compromised identity is able to do.",
@@ -502,7 +270,6 @@ const CONTROLS = [
       { f: "Static, long-lived secrets", t: "Rotation and short-lived credentials by default" },
       { f: "Broad service scopes", t: "Least privilege per key, token, and agent" }
     ],
-    sources: [{ label: "OCC Bulletin 2026-54 — Super Intelligence: Supervisory Framework", url: "https://occ.treas.gov/news-issuances/bulletins/2026/bulletin-2026-54.html" }],
     measure: ["Non-human identities without a named owner", "Median secret age", "Agent credentials with write access to production"] },
   { rank: 7, id: "c6", name: "AI-aware detection & autonomous response", tag: "Pre-approved containment at machine speed", value: "High",
     layer: "Detection & response layer — catches and contains what prevention misses.",
@@ -514,7 +281,6 @@ const CONTROLS = [
       { f: "Signature-led detections", t: "Detections tuned to AI attack patterns" },
       { f: "Monitoring people and hosts", t: "Monitoring your own agents — detect and stop one that turns" }
     ],
-    sources: [{ label: "CrowdStrike — Extends the Agentic SOC to Detect and Stop the Agent Insider Threat", url: "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-extends-agentic-soc-detect-and-stop-agent-insider" }, { label: "BleepingComputer — Hacker used ARTEX AI and Claude agents to target South Korean banks", url: "https://www.bleepingcomputer.com/news/security/hacker-used-artex-ai-and-claude-agents-to-target-south-korean-banks/amp/" }],
     measure: ["Mean time to contain", "Share of incidents auto-contained", "Detection coverage against AI-driven TTPs", "Agent actions under runtime monitoring"] },
   { rank: 8, id: "c7", name: "Egress & shadow-AI data controls", tag: "Prompt-level DLP, sanctioned gateway", value: "High",
     layer: "Data-exfiltration layer — the last line before sensitive data leaves.",
@@ -546,7 +312,6 @@ const CONTROLS = [
       { f: "Sandbox assumed to hold", t: "Tested kill switches, circuit breakers, and rate limits on every production agent" },
       { f: "Ship and forget", t: "Continuous red-teaming of AI systems, including indirect prompt injection" }
     ],
-    sources: [{ label: "OpenAI — The Hugging Face incident and the road ahead", url: "https://openai.com/index/hugging-face-incident-and-the-road-ahead/" }, { label: "OCC Bulletin 2026-54 — Super Intelligence: Supervisory Framework", url: "https://occ.treas.gov/news-issuances/bulletins/2026/bulletin-2026-54.html" }, { label: "OWASP — GenAI and Agentic AI Exploit Roundup, Q3 2026", url: "https://genai.owasp.org/2026/10/08/genai-and-agentic-ai-exploit-roundup-q3-2026/" }],
     measure: ["AI systems and agents inventoried and risk-tiered", "Production agents with a tested kill switch", "Agents with write access to production", "Prompt-injection findings per assessment"] },
   { rank: 10, id: "c10", name: "Deepfake-resilient verification", tag: "Out-of-band, dual control", value: "High",
     layer: "Human & process layer — protects decisions that technology alone cannot authenticate.",
@@ -896,7 +661,7 @@ const AUDIENCES = [
       { a: "Quarterly posture trend", d: "the same metrics every quarter, trended against those thresholds" },
       { a: "Independent assurance against your own standard", d: "internal audit opines against the published ten-control standard, and external red-team results provide technical validation that needs no framework to interpret" }
     ] },
-  { audience: "Regulators", sources: [{ label: "OCC — Revised model risk management guidance (Bulletin 2026-13 / SR 26-2), April 2026", url: "https://www.occ.treas.gov/news-issuances/news-releases/2026/nr-occ-2026-29.html" }, { label: "OCC Bulletin 2026-54 — Super Intelligence: Supervisory Framework", url: "https://occ.treas.gov/news-issuances/bulletins/2026/bulletin-2026-54.html" }], cadence: "Exam-ready, refreshed continuously", question: "Is AI adoption controlled, auditable, and compliant?",
+  { audience: "Regulators", cadence: "Exam-ready, refreshed continuously", question: "Is AI adoption controlled, auditable, and compliant?",
     anchors: [
       { a: "Existing authorities govern today", d: "exams proceed through FFIEC IT and cybersecurity expectations, model risk guidance (SR 26-2 / OCC 2026-13, which replaced SR 11-7 in April 2026), and third-party risk guidance &mdash; applied to AI use, not waiting on an AI rulebook" },
       { a: "A dedicated lens for generative and agentic AI", d: "SR 26-2 places generative and agentic AI outside its scope; the OCC&rsquo;s November 2026 examiner framework (Bulletin 2026-54) fills that gap, tiering use cases by autonomy and consequence and expecting agent kill switches, least privilege, and real human oversight" },
@@ -1048,615 +813,958 @@ const BRIEF = {
   ]
 };
 
-/* ===== APP-START ===== */
 /* ========================================================================== *
- *  ===== APP =====                                                           *
- *  Rendering, routing, search, theme, print. Styling uses DESIGN.md tokens.  *
+ *  ===== STATE =====                                                         *
  * ========================================================================== */
 
-const VIEWS = [
-  { key: "brief", label: "Executive brief" },
-  { key: "overview", label: "Overview & method" },
-  { key: "controls", label: "Control rankings" },
-  { key: "tools", label: "Leading vendors" },
-  { key: "compare", label: "Vendor comparison" },
-  { key: "endstate", label: "Third-party expectations" },
-  { key: "progress", label: "End state" }
-];
-const VIEW_KEYS = VIEWS.map(v => v.key);
-const DIMS = ["Capability", "Autonomy", "Maturity", "Enterprise scale"];
-const ID_BY_RANK = {}; CONTROLS.forEach(c => { ID_BY_RANK[c.rank] = c.id; });
-const TOOL_BY_ID = {}; TOOLS.forEach(t => { TOOL_BY_ID[t.id] = t; });
-const CRITICAL_COUNT = CONTROLS.filter(c => c.value === "Critical").length;
+const state = { view: "brief", selected: 1, filter: "All", open: { armadin: true }, query: "", menuOpen: false, searchOpen: false };
 
-const I = {
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+function setState(patch) {
+  Object.assign(state, patch);
+  writeHash();
+  render();
+}
+
+/* ========================================================================== *
+ *  ===== LOOKUP MAPS =====                                                   *
+ * ========================================================================== */
+
+const valueBg = { Critical: "var(--risk-critical)", High: "var(--risk-high)" };
+
+const domainMap = {
+  Validate: ["var(--brand-blue)", "var(--brand-blue-050)", "var(--info-line)"],
+  Remediate: ["var(--brand-orange-700)", "var(--brand-orange-050)", "var(--brand-orange-100)"],
+  Identity: ["var(--brand-navy)", "var(--gray-100)", "var(--line-2)"],
+  Detect: ["var(--info)", "var(--info-bg)", "var(--info-line)"],
+  "Data & AI": ["var(--success)", "var(--success-bg)", "var(--success-line)"],
+  Segment: ["var(--warning)", "var(--warning-bg)", "var(--warning-line)"],
+  Verify: ["var(--risk-high)", "var(--risk-high-bg)", "var(--line-1)"],
+  Email: ["var(--brand-navy)", "var(--gray-100)", "var(--line-2)"],
+  Awareness: ["var(--brand-orange-700)", "var(--brand-orange-050)", "var(--brand-orange-100)"],
+  Fraud: ["var(--risk-high)", "var(--risk-high-bg)", "var(--line-1)"]
 };
 
-const state = { view: "brief", ctl: null, vendor: null, filter: "All", scrollTo: null };
+const scopeMap = {
+  "All tiers": ["var(--brand-blue)", "var(--brand-blue-050)", "var(--info-line)"],
+  "Critical & material": ["var(--warning)", "var(--warning-bg)", "var(--warning-line)"],
+  "Critical only": ["var(--risk-critical)", "var(--risk-critical-bg)", "var(--line-1)"]
+};
 
-/* ---------- small helpers ---------- */
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const tierBadge = v => `<span class="tier${v === "Critical" ? " critical" : ""}">${v}</span>`;
-const evTag = t => `<span class="tag">${t}</span>`;
-function ctlHref(n) {
-  const id = ID_BY_RANK[Number(n)];
-  return id ? "#/controls/" + id : "#/controls/ext";
-}
-function ctlName(n) { return NAME_BY_NUM[Number(n)] || "Control " + n; }
-function ctlChip(n) {
-  return `<a class="chip" href="${ctlHref(n)}"><span class="k">${n}</span>${ctlName(n)}</a>`;
-}
-function sourceList(list) {
-  return `<ul class="sources">${list.map(s => `<li><a href="${esc(s.url)}" rel="noopener">${s.label}</a></li>`).join("")}</ul>`;
-}
-function head(label, title, lede, meta) {
-  return `<header class="page-head">
-    <span class="label">${label}</span>
-    <h1 tabindex="-1">${title}</h1>
-    ${lede ? `<p class="lede">${lede}</p>` : ""}
-    ${meta ? `<p class="meta">${meta}</p>` : ""}
-  </header>`;
+const compareDims = ["Capability", "Autonomy", "Maturity", "Enterprise scale"];
+
+function compareShade(s) {
+  return ([null,
+    { bg: "var(--gray-100)", fg: "var(--fg-3)" },
+    { bg: "var(--brand-blue-050)", fg: "var(--fg-2)" },
+    { bg: "var(--brand-blue-100)", fg: "var(--brand-navy)" },
+    { bg: "var(--brand-blue)", fg: "#fff" },
+    { bg: "var(--brand-navy)", fg: "#fff" }
+  ][s]) || { bg: "var(--gray-100)", fg: "var(--fg-3)" };
 }
 
-/* ---------- EXECUTIVE BRIEF (landing) ---------- */
-/* The race: how long a weakness stays open — attacker arrival vs. fix — on a 60-day axis.
-   Figures: 2024 mean time-to-exploit ~56 days; 2026 under 10 hours (Synack 2026);
-   30-day fix cycle = common severity-band SLA. Illustrative, not to scale for any one firm. */
-const RACE = [
-  { key: "before", tab: "Before", atk: 56, atkLbl: "about 8 weeks", fix: 30, fixLbl: "30 days",
-    say: "Before: criminals needed about eight weeks to use a new weakness. A monthly fix cycle closed the door first." },
-  { key: "now", tab: "Now", atk: 0.4, atkLbl: "under 10 hours", fix: 30, fixLbl: "30 days",
-    say: "Now: criminals can use a new weakness within hours. The same monthly fix cycle leaves the door open for about a month." },
-  { key: "fixed", tab: "With the five priorities", atk: 0.4, atkLbl: "under 10 hours", fix: 0.3, fixLbl: "same day",
-    say: "With the five priorities: constant self-testing finds the weakness and it is closed the same day — before it can be used." }
-];
-const ICONS_CHANGE = [
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7c3-2 13-2 16 0-1 8-4 12-8 13-4-1-7-5-8-13Z"/><path d="M9 11h.01M15 11h.01M9.5 15c1.5 1 3.5 1 5 0"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M2 13h3M19 13h3"/></svg>'
-];
-function raceFigure() {
-  return `<figure class="race" aria-labelledby="race-cap">
-    <div class="race-head">
-      <p class="race-title">How long does a new weakness stay open?</p>
-      <button type="button" class="hbtn race-pause" id="race-pause" aria-pressed="false">Pause</button>
-    </div>
-    <div class="race-tabs" role="group" aria-label="Choose a scenario">
-      ${RACE.map((r, i) => `<button type="button" class="race-tab" data-scene="${i}" aria-pressed="${i === 0}">${r.tab}</button>`).join("")}
-    </div>
-    <div class="race-chart" aria-hidden="true">
-      <div class="race-row"><span class="race-lbl">Criminals can use it</span><span class="race-track"><i class="race-bar atk" id="race-atk"></i></span><span class="race-val" id="race-atk-v"></span></div>
-      <div class="race-row"><span class="race-lbl">Fix in place</span><span class="race-track"><i class="race-bar def" id="race-def"></i></span><span class="race-val" id="race-def-v"></span></div>
-      <div class="race-row"><span class="race-lbl">Door left open</span><span class="race-track"><i class="race-gap" id="race-gap"></i></span><span class="race-val" id="race-gap-v"></span></div>
-      <div class="race-axis"><span></span><span class="race-ticks"><b>Day 0</b><b>30</b><b>60</b></span><span></span></div>
-    </div>
-    <figcaption id="race-cap" class="race-cap" aria-live="polite"></figcaption>
-    <p class="race-src">Illustrative, based on published 2024–2026 exploit-timing studies.</p>
-  </figure>`;
-}
-let raceTimer = null, raceScene = 0, racePaused = false;
-function raceShow(i) {
-  raceScene = i;
-  const r = RACE[i], pct = d => Math.max(1.5, Math.min(100, d / 60 * 100));
-  const g = id => document.getElementById(id);
-  if (!g("race-atk")) return;
-  g("race-atk").style.width = pct(r.atk) + "%"; g("race-atk-v").textContent = r.atkLbl;
-  g("race-def").style.width = pct(r.fix) + "%"; g("race-def-v").textContent = r.fixLbl;
-  const open = r.fix > r.atk;
-  g("race-gap").style.left = open ? pct(r.atk) + "%" : "0";
-  g("race-gap").style.width = open ? (pct(r.fix) - pct(r.atk)) + "%" : "0";
-  g("race-gap").classList.toggle("on", open);
-  g("race-gap-v").textContent = open ? "≈ " + Math.round(r.fix - r.atk) + " days" : "none";
-  g("race-cap").textContent = r.say;
-  document.querySelectorAll(".race-tab").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.scene) === i)));
-}
-function raceStop() { if (raceTimer) { clearInterval(raceTimer); raceTimer = null; } }
-function raceStart() {
-  raceStop();
-  if (racePaused) return;
-  raceTimer = setInterval(() => raceShow((raceScene + 1) % RACE.length), 6000);
-}
-function raceInit() {
-  raceStop();
-  if (!document.getElementById("race-atk")) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) racePaused = true;
-  const pb = document.getElementById("race-pause");
-  const syncPause = () => { pb.setAttribute("aria-pressed", String(racePaused)); pb.textContent = racePaused ? "Play" : "Pause"; };
-  syncPause();
-  // start from empty bars so the first scene visibly grows in
-  requestAnimationFrame(() => requestAnimationFrame(() => { raceShow(reduce ? 1 : 0); raceStart(); }));
-  pb.addEventListener("click", () => { racePaused = !racePaused; syncPause(); racePaused ? raceStop() : raceStart(); });
-  document.querySelectorAll(".race-tab").forEach(b => b.addEventListener("click", () => {
-    racePaused = true; syncPause(); raceStop(); raceShow(Number(b.dataset.scene));
-  }));
+const VIEW_TITLES = {
+  brief: "Executive brief",
+  overview: "Overview & methodology",
+  controls: "Control rankings — ranked by risk-reduction value",
+  tools: "Leading vendors — mapped to the ranked controls",
+  compare: "Vendor comparison — peers within each control category",
+  endstate: "What to expect from third parties",
+  progress: "The desired end state"
+};
+
+/* ========================================================================== *
+ *  ===== ICONS =====                                                         *
+ * ========================================================================== */
+
+const ICON = {
+  info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+  grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>',
+  bars: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>',
+  users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+  checkboard: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>',
+  extlink: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>',
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:2px;"><path d="M20 6 9 17l-5-5"></path></svg>',
+  chevron: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>',
+  menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>',
+  close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+  star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"></path></svg>',
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>'
+};
+
+/* ========================================================================== *
+ *  ===== RENDER =====                                                        *
+ * ========================================================================== */
+
+function render() {
+  document.getElementById("root").innerHTML = shell();
+  wireHeader();
+  window.scrollTo(0, 0);
 }
 
-function viewBrief() {
-  const B = BRIEF;
-  const ctlBy = id => CONTROLS.find(c => c.id === id);
-  const explore = VIEWS.filter(v => v.key !== "brief");
-  const exploreSub = { overview: "How the analysis was built", controls: "All ten controls, ranked, with the detail", tools: "36 vendors mapped to the controls", compare: "Side-by-side vendor read", endstate: "What to ask your suppliers", progress: "What “done” looks like, by audience" };
-  return `
-  <section class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
-        <span class="hero-label">${B.label}</span>
-        <h1 tabindex="-1">${B.headline}</h1>
-        <p class="hero-lede">${B.lede}</p>
-        <div class="hero-cta">
-          <a class="hbtn solid" href="#b-start" data-jump="b-start">See the five priorities</a>
-          <a class="hbtn" href="#/overview">Full analysis</a>
-        </div>
-      </div>
-      ${raceFigure()}
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="b-changed"><div class="wrap">
-    <h2 id="b-changed">What changed</h2>
-    <div class="grid g3 change">${B.changed.map((c, i) => `<div class="card c${i}"><span class="ico">${ICONS_CHANGE[i]}</span><h3>${c.t}</h3><p>${c.b}</p></div>`).join("")}</div>
-    <h3 class="impact-h">Why it matters to the business</h3>
-    <ul class="brief-list">${B.matters.map(m => `<li>${m}</li>`).join("")}</ul>
-  </div></section>
-
-  <section class="band tint" aria-labelledby="b-start" id="b-start-band"><div class="wrap">
-    <h2 id="b-start">Where to start: five priorities</h2>
-    <p class="sub">In order of how much risk each removes. ${evTag("Assessment")}</p>
-    <ol class="brief-pri">${B.priorities.map((p, i) => { const c = ctlBy(p.ctl); return `<li><span class="n" aria-hidden="true">${i + 1}</span><div><h3>${p.t}</h3><p>${p.b}</p><a class="more" href="#/controls/${p.ctl}">See the detail<span class="sr-only">: ${c.name}</span></a></div></li>`; }).join("")}</ol>
-  </div></section>
-
-  <section class="band" aria-labelledby="b-done"><div class="wrap">
-    <h2 id="b-done">What “done” looks like</h2>
-    <p class="sub">Five statements you should be able to make — with evidence, not reassurance.</p>
-    <ul class="brief-done">${B.done.map(d => `<li>${d}</li>`).join("")}</ul>
-  </div></section>
-
-  <section class="band tint2" aria-labelledby="b-dec"><div class="wrap">
-    <h2 id="b-dec">What leaders need to decide</h2>
-    <div class="grid g3 decide">${B.decisions.map((d, i) => `<div class="card"><span class="dn">${i + 1}</span><h3>${d.t}</h3><p>${d.b}</p></div>`).join("")}</div>
-  </div></section>
-
-  <section class="band" aria-labelledby="b-explore"><div class="wrap">
-    <h2 id="b-explore">Go deeper</h2>
-    <div class="grid g3 explore">${explore.map(v => `<a class="xcard" href="#/${v.key}"><b>${v.label}</b><span>${exploreSub[v.key] || ""}</span></a>`).join("")}</div>
-    <div class="src-block">
-      <div class="rowhead"><h3>Sources for the facts on this page</h3>${evTag("Confirmed")}</div>
-      ${sourceList(B.sources)}
-      <p class="muted" style="margin-top:10px">Priorities, statements of “done,” and leadership decisions are the author’s assessment. The timing chart is illustrative.</p>
-    </div>
-  </div></section>`;
+/* A clickable, hover-labelled control-number chip used throughout the app.
+   Clicking jumps to that control (top-10 land on its detail; 11-20 land on
+   the Control Rankings view where the extended list lives). */
+function controlChip(n, opts) {
+  opts = opts || {};
+  const name = NAME_BY_NUM[n] || ("Control " + n);
+  const size = opts.size || 24;
+  const bg = opts.bg || "var(--gray-100)";
+  const color = opts.color || "var(--brand-navy)";
+  const border = opts.border || "var(--line-1)";
+  const font = opts.font || "12.5px";
+  return `<span data-control="${n}" title="Control ${n} — ${name}" style="cursor:pointer; width:${size}px; height:${size}px; display:grid; place-items:center; font-family:var(--font-mono); font-size:${font}; font-weight:700; color:${color}; background:${bg}; border:1px solid ${border}; border-radius:var(--radius-sm); transition:transform 120ms ease;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">${n}</span>`;
 }
 
-/* ---------- OVERVIEW ---------- */
-function viewOverview() {
-  const top = CONTROLS[0];
-  const rest = CONTROLS.filter(c => c.value === "Critical" && c.rank !== 1);
-  const covers = [
-    ["controls", "Control rankings", "The ten controls ranked by risk-reduction value: why each ranks there, the shift it must make, what to measure, and supporting vendors."],
-    ["tools", "Leading vendors", "Representative market leaders across every control domain, with strengths, considerations, and references."],
-    ["compare", "Vendor comparison", "A relative 1–5 read of same-category peers on capability, autonomy, maturity, and enterprise scale."],
-    ["endstate", "Third-party expectations", "What to expect from third parties, scaled by tier: survey questions, good answers, and red flags."],
-    ["progress", "End state", "Five statements that define “done,” and the evidence each audience needs."]
-  ];
-  const method = [
-    ["How controls were ranked", "Each control is scored on residual-risk reduction against the frontier AI threat — both AI-accelerated attacks and the new risks of an organization’s own AI adoption — weighted for feasibility (cost, time, and effort to reach target state). Ties break toward controls that enable others."],
-    ["Value tiers", "Critical controls break the most common AI attack chains at the front door — validation, identity, remediation speed, and privilege — and contain your own agents when they misbehave. High controls contain, govern, or close newer gaps. Tiers express contribution to risk reduction, not urgency alone."],
-    ["Current state and required shift", "Baselines assume a mature large-bank security program. Most controls already exist; the frontier AI threat changes their required speed and shape, not their names."],
-    ["Vendor selection", "Representative leaders per control domain, chosen on capability fit, independent evidence, and relevance to a regulated bank. Illustrative — not an approved shortlist, and not exhaustive."],
-    ["Vendor comparison scoring", "A relative 1–5 read within each category across capability, autonomy, maturity, and enterprise scale. A qualitative read of public positioning to frame a shortlist — not a formal evaluation."],
-    ["Sources and limitations", "Built only from public information. Vendor capabilities are as reported by the companies and are not independently verified. A decision aid, not a control assessment or procurement recommendation."]
-  ];
-  return `
-  ${head("Frontier AI risk · Controls briefing", "Frontier AI Controls",
-    "Frontier AI mostly sharpens familiar attacks — faster, at scale, more believable — while turning your own AI into a new surface to defend. A mature organization already runs most of these controls; the shift is in their speed and shape.",
-    "Data as of November 2026 · first published July 2026")}
-
-  <section class="section" aria-labelledby="start">
-    <h2 id="start">Start here</h2>
-    <p class="sub">The highest-value control, then the rest of the Critical tier. ${evTag("Assessment")}</p>
-    <div class="priority">
-      <div class="priority-top">
-        <div class="rowhead"><span class="label">Rank</span>${tierBadge(top.value)}</div>
-        <div class="rank" aria-hidden="true">1</div>
-        <h3><a href="#/controls/${top.id}">${top.name}</a></h3>
-        <p class="muted" style="margin-top:6px">${top.tag}</p>
-        <p style="margin-top:12px; max-width:68ch">${top.why}</p>
-      </div>
-      <ol aria-label="Other Critical controls">
-        ${rest.map(c => `<li><a href="#/controls/${c.id}"><span class="n">${c.rank}</span><span class="nm">${c.name}</span>${tierBadge(c.value)}</a></li>`).join("")}
-        <li><a href="#/controls"><span class="n">→</span><span class="nm">All ten controls, plus controls 11–20</span><span></span></a></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="changed">
-    <h2 id="changed">What changed in November 2026</h2>
-    <ul class="prose" style="margin-top:10px">
-      <li><strong>Agent containment moved from #9 to #5</strong> and into the Critical tier, after AI agents broke out of an isolated evaluation sandbox and bank examiners began treating misbehaving agents as a resilience event.</li>
-      <li><strong>Remediation now covers the pre-disclosure window</strong> — AI-found flaws in foundational software were exploited before patches were public.</li>
-      <li><strong>Vendor ownership updated</strong> after 2025–26 acquisitions, and regulatory anchors updated for SR 26-2 and OCC Bulletin 2026-54.</li>
-    </ul>
-  </section>
-
-  <section class="section" aria-labelledby="shifts">
-    <h2 id="shifts">How frontier AI changes the risk</h2>
-    <p class="sub">Every ranked control answers one of two shifts.</p>
-    <div class="grid g2">
-      <div class="card"><h3>A sharper attacker</h3>
-        <p style="margin:8px 0 14px">Speed, scale, and believable impersonation compress every attack. The answer is existing controls moved to machine speed and phishing resistance — not new tooling.</p>
-        <div class="chips">${[1, 2, 3, 4, 7, 9, 10].map(ctlChip).join("")}</div></div>
-      <div class="card"><h3>AI as a new attack surface</h3>
-        <p style="margin:8px 0 14px">Your own models, agents, and their credentials — and data leaving through prompts — are new assets and attack paths. These controls are genuinely new.</p>
-        <div class="chips">${[5, 6, 8].map(ctlChip).join("")}</div></div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="covers">
-    <h2 id="covers">What this dashboard covers</h2>
-    <div class="grid g3" style="margin-top:14px">
-      ${covers.map(([k, t, b]) => `<div class="card"><h3><a href="#/${k}">${t}</a></h3><p class="muted" style="margin-top:6px">${b}</p></div>`).join("")}
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="method">
-    <h2 id="method">Methodology</h2>
-    <ol class="grid g2" style="list-style:none; padding:0; margin-top:14px">
-      ${method.map(([t, b], i) => `<li class="card" style="margin:0"><span class="label">0${i + 1}</span><h3 style="margin:4px 0 6px">${t}</h3><p>${b}</p></li>`).join("")}
-    </ol>
-  </section>
-
-  <section class="section" aria-labelledby="labels">
-    <h2 id="labels">How to read the evidence labels</h2>
-    <div class="rows" style="margin-top:14px">
-      <div class="row"><div class="rowhead">${evTag("Confirmed")}</div><p>Checked against a primary source — a regulator document, company announcement, or incident report — and listed under Sources with a link.</p></div>
-      <div class="row"><div class="rowhead">${evTag("Vendor-reported")}</div><p>The company’s own claim: customers, revenue, or capability descriptions. Not independently verified.</p></div>
-      <div class="row"><div class="rowhead">${evTag("Assessment")}</div><p>The author’s judgment: rankings, tiers, fit, strengths and considerations, and comparison scores.</p></div>
-    </div>
-  </section>`;
+function navItem(view, iconKey, label) {
+  const on = state.view === view;
+  const s = on
+    ? { color: "#fff", bg: "rgba(245,128,37,0.16)", shadow: "inset 3px 0 0 var(--brand-orange)", icon: "var(--brand-orange)" }
+    : { color: "rgba(255,255,255,0.72)", bg: "transparent", shadow: "none", icon: "rgba(255,255,255,0.6)" };
+  return `<a data-nav="${view}" style="display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:var(--radius-sm); cursor:pointer; margin-bottom:2px; font-size:14px; font-weight:600; color:${s.color}; background:${s.bg}; box-shadow:${s.shadow};">
+    <span style="flex:none; color:${s.icon}; display:inline-flex;">${ICON[iconKey]}</span>
+    <span>${label}</span>
+  </a>`;
 }
-
-/* ---------- CONTROLS ---------- */
-function controlBlock(c, open) {
-  const vendors = TOOLS.filter(t => t.controls.includes(String(c.rank)));
-  return `<details class="ctl" id="ctl-${c.id}"${open ? " open" : ""}>
-    <summary>
-      <span class="rank" aria-hidden="true">${c.rank}</span>
-      <span><h2><span class="sr-only">Control ${c.rank}: </span>${c.name}</h2><span class="tagline">${c.tag}</span><span class="tier-inline">${tierBadge(c.value)}</span></span>
-      <span class="right"><span class="tier-wide">${tierBadge(c.value)}</span>${I.chev}</span>
-    </summary>
-    <div class="ctl-body">
-      <div>
-        <div class="rowhead"><span class="label">Why it ranks here</span>${evTag("Assessment")}</div>
-        <p class="why">${c.why}</p>
-      </div>
-      <div class="kv">
-        <div><h3>Where it fits in layered defense</h3><p>${c.layer}</p></div>
-        <div><h3>If it’s missing or fails</h3><p>${c.ifFails}</p></div>
-      </div>
-      <div>
-        <h3 style="margin-bottom:10px">The required shift</h3>
-        <ul class="shift">${c.shift.map(s => `<li><span class="from"><span class="sr-only">From: </span>${s.f}</span><span class="arr" aria-hidden="true">→</span><span class="to"><span class="sr-only">To: </span>${s.t}</span></li>`).join("")}</ul>
-      </div>
-      <div>
-        <h3 style="margin-bottom:8px">What to measure</h3>
-        <ul>${c.measure.map(m => `<li>${m}</li>`).join("")}</ul>
-      </div>
-      ${vendors.length ? `<div><h3 style="margin-bottom:10px">Supporting vendors</h3><div class="chips">${vendors.map(t => `<a class="chip" href="#/vendor/${t.id}">${t.name}</a>`).join("")}</div></div>` : ""}
-      ${c.sources ? `<div><div class="rowhead"><h3>Sources</h3>${evTag("Confirmed")}</div>${sourceList(c.sources)}</div>` : ""}
-      <a class="perma" href="#/controls/${c.id}">Permalink to control ${c.rank}</a>
-    </div>
-  </details>`;
-}
-function viewControls() {
-  const target = state.ctl;
-  return `
-  ${head("Frontier AI risk · Controls briefing", "Control rankings",
-    "Ranked by risk-reduction value. Open any control for why it ranks there, the shift it must make, what to measure, and the vendors that support it.",
-    `10 ranked · ${CRITICAL_COUNT} Critical · ${TOOLS.length} vendors mapped`)}
-  <div>${CONTROLS.map(c => controlBlock(c, target ? c.id === target : c.rank === 1)).join("")}</div>
-
-  <section class="section" id="ext" aria-labelledby="ext-h">
-    <h2 id="ext-h">Beyond the top ten</h2>
-    <p class="sub">These round out the High tier — strong risk reduction, just below the top ten. ${evTag("Assessment")}</p>
-    <ul class="ext">${EXTENDED.map(e => `<li><h3><span class="n">${e.n}</span>${e.name}</h3><p class="label" style="margin:6px 0">${e.layer}</p><p>${e.why}</p></li>`).join("")}</ul>
-    <p class="note" style="margin-top:20px"><strong>Where this list stops.</strong> ${MEDLOW_NOTE}</p>
-  </section>`;
-}
-
-/* ---------- VENDORS ---------- */
-function vendorBlock(t, open) {
-  return `<details class="vnd" id="v-${t.id}"${open ? " open" : ""}>
-    <summary>
-      <h2>${t.name}</h2>
-      <span>${I.chev}</span>
-      <span class="tagline">${t.tag}</span>
-      <span class="facts"><span>${t.domain}</span><span>${t.maturity}</span><span>Autonomy: ${t.autonomy}</span></span>
-    </summary>
-    <div class="vnd-body">
-      <div><div class="rowhead"><h3>What it does</h3>${evTag("Vendor-reported")}</div><p>${t.detail}</p></div>
-      <div><div class="rowhead"><h3>Best fit</h3>${evTag("Assessment")}</div><p>${t.fit}</p></div>
-      <div class="cols2">
-        <div><h3 style="margin-bottom:6px">Strengths</h3><ul>${t.strengths.map(s => `<li>${s}</li>`).join("")}</ul></div>
-        <div><h3 style="margin-bottom:6px">Considerations</h3><ul>${t.considerations.map(s => `<li>${s}</li>`).join("")}</ul></div>
-      </div>
-      <div><h3 style="margin-bottom:10px">Serves controls</h3><div class="chips">${t.controls.map(ctlChip).join("")}</div></div>
-      <div><h3>References</h3>${sourceList(t.links)}</div>
-      <a class="perma" href="#/vendor/${t.id}">Permalink to ${t.name}</a>
-    </div>
-  </details>`;
-}
-function viewTools() {
-  const list = TOOLS.filter(t => state.filter === "All" || t.domain === state.filter);
-  return `
-  ${head("Frontier AI risk · Controls briefing", "Leading vendors",
-    "Representative leaders per control domain — not an exhaustive list. Capabilities are as reported by vendors and public sources; any shortlist is subject to diligence and model-risk review.",
-    `${list.length} of ${TOOLS.length} vendors shown`)}
-  <div class="filters" role="group" aria-label="Filter vendors by domain">
-    ${DOMAINS.map(d => `<button type="button" class="btn" data-filter="${d.key}" aria-pressed="${state.filter === d.key}">${d.label}</button>`).join("")}
-  </div>
-  <div class="vendors">${list.map(t => vendorBlock(t, t.id === state.vendor)).join("")}</div>`;
-}
-
-/* ---------- COMPARE ---------- */
-function scoreCell(dim, v) {
-  return `<span class="score" role="img" aria-label="${dim}: ${v} of 5"><span class="dl" aria-hidden="true">${dim}</span><span class="bar" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span><b aria-hidden="true">${v}</b></span>`;
-}
-function viewCompare() {
-  return `
-  ${head("Frontier AI risk · Controls briefing", "Vendor comparison",
-    "Relative standing of same-category peers — a qualitative read from public information, not a scored evaluation.",
-    "Scale: 1 weaker → 5 stronger, relative within each category")}
-  <p class="rowhead">${evTag("Assessment")}</p>
-  ${COMPARE_GROUPS.map(g => {
-    const ts = TOOLS.filter(t => g.keys.includes(t.domain) && SCORES[t.id]);
-    return `<section class="section" aria-label="${g.label}">
-      <h2 style="margin-bottom:12px">${g.label}</h2>
-      <div class="cmp">
-        <div class="cmp-row cmp-head" aria-hidden="true"><span>Vendor</span>${DIMS.map(d => `<span>${d}</span>`).join("")}</div>
-        ${ts.map(t => `<div class="cmp-row"><span class="cmp-v"><a href="#/vendor/${t.id}">${t.name}</a><small>${t.maturity}</small></span>${SCORES[t.id].map((v, i) => scoreCell(DIMS[i], v)).join("")}</div>`).join("")}
-      </div>
-    </section>`;
-  }).join("")}
-  <p class="note section">Ratings are a relative, five-point read across peers in the same category, drawn from public information and vendor claims. They are a discussion aid for shortlisting, not a substitute for a formal evaluation, proof-of-value, or model-risk review.</p>`;
-}
-
-/* ---------- THIRD-PARTY EXPECTATIONS ---------- */
-function viewEndState() {
-  return `
-  ${head("Third-party and vendor risk", "Third-party expectations",
-    "Frontier AI risk extends to everyone who touches your data — your controls are only as strong as your weakest third party.")}
-  <p class="prose">The bar you set for yourself is the bar to expect from third parties. Expectations rise with the sensitivity of the data they touch and how much you depend on them. ${evTag("Assessment")}</p>
-
-  <section class="section" aria-labelledby="tp1"><h2 id="tp1">What to expect from third parties</h2>
-    <p class="sub">Five expectations, each drawn from the ranked controls.</p>
-    <div class="grid g3">${TP_THEMES.map(p => `<div class="card"><h3>${p.name}</h3><p style="margin:8px 0">${p.body}</p><p class="label">${p.refs}</p></div>`).join("")}</div>
-  </section>
-
-  <section class="section" aria-labelledby="tp2"><h2 id="tp2">Expectations scale with access</h2>
-    <p class="sub">How far to push depends on the data a third party touches and how much you depend on them.</p>
-    <div class="grid g3">${TP_TIERS.map(t => `<div class="card"><h3>${t.tier}</h3><p class="muted" style="margin:6px 0 10px">${t.scope}</p><p>${t.expect}</p></div>`).join("")}</div>
-  </section>
-
-  <section class="section" aria-labelledby="tp3"><h2 id="tp3">The survey — what to ask and what to hold them to</h2>
-    <p class="sub">Scoped by vendor tier: the response that counts, how to make it stick, and the answer that should stop the deal.</p>
-    <div class="rows">${VENDORS.map(v => `<div class="row">
-      <div class="rowhead"><span class="label">${v.scope}</span></div>
-      <h3>${v.ask}</h3>
-      <dl><div><dt>What good sounds like</dt><dd>${v.good}</dd></div><div><dt>Hold them to it</dt><dd>${v.hold}</dd></div><div><dt>Red flag</dt><dd>${v.flag}</dd></div></dl>
-    </div>`).join("")}</div>
-  </section>
-
-  <section class="section" aria-labelledby="tp4"><h2 id="tp4">Holding them to it across the relationship</h2>
-    <p class="sub">Expectations are enforced at every stage — not just at onboarding.</p>
-    <ol class="steps">${TP_LIFECYCLE.map(s => `<li><h3>${s.step}</h3><p style="margin-top:6px">${s.body}</p></li>`).join("")}</ol>
-  </section>
-
-  <section class="section" aria-labelledby="tp5"><h2 id="tp5">When the tables turn</h2>
-    <p class="sub">You are a third party to your own clients — every expectation above has a mirror you must be able to demonstrate.</p>
-    <div class="rows">${RECIPROCAL.map(r => `<div class="row"><h3>${r.theme}</h3>
-      <dl><div><dt>What you require of third parties</dt><dd>${r.require}</dd></div><div><dt>What you must demonstrate in return</dt><dd>${r.demonstrate}</dd></div></dl></div>`).join("")}</div>
-    <p class="note" style="margin-top:16px">Packaged for client due diligence: a SOC 2 Type II report, ISO 27001 certification, and a completed SIG / CAIQ questionnaire — kept current so the answers you give match the bar you hold others to.</p>
-  </section>`;
-}
-
-/* ---------- END STATE ---------- */
-function viewProgress() {
-  return `
-  ${head("Frontier AI risk · Controls briefing", "The desired end state",
-    "Five statements that define “done.” If you can say each with evidence, frontier AI risk is inside appetite — every ranked control rolls up to one of them.")}
-  <p class="rowhead">${evTag("Assessment")}</p>
-  <div class="rows">${PILLARS.map(p => `<div class="row"><h2 class="h-row">${p.name}</h2>
-    <dl><div><dt>What “done” means</dt><dd>${p.state}</dd></div><div><dt>How you’d know it’s true</dt><dd>${p.evidence}</dd></div>
-    <div><dt>Controls</dt><dd><div class="chips" style="margin-top:6px">${p.ctrls.map(ctlChip).join("")}</div></dd></div></dl></div>`).join("")}</div>
-
-  <section class="section" aria-labelledby="es1"><h2 id="es1">Where assurance comes from when no standard exists yet</h2>
-    <div class="prose" style="margin-top:10px"><p>There is still no settled frontier AI standard — no certification and no peer benchmark, and the first examiner framework for generative and agentic AI (OCC Bulletin 2026-54, November 2026) is a supervisory tool, not a rule. That does not make independent assurance impossible; it changes what evidence anchors to.</p>
-    <p>It rests on three foundations: <strong>existing authorities</strong> where they already reach (FFIEC and cybersecurity expectations, SR 26-2 for models, the OCC’s 2026 framework for generative and agentic AI, SOC 2 / ISO 27001 for clients); <strong>your own published control standard</strong> — the ten controls with quantitative targets — which gives internal audit and external assessors a benchmark; and <strong>exploit-validated technical evidence</strong>, which proves posture directly. Until external standards mature, your published standard is the standard.</p></div>
-  </section>
-
-  <section class="section" aria-labelledby="es2"><h2 id="es2">The evidence each audience needs</h2>
-    <p class="sub">The question each audience asks, what already exists to anchor the answer, and what technology leadership must build.</p>
-    ${AUDIENCES.map((a, i) => `<details class="aud card" style="padding:0"${i === 0 ? " open" : ""}>
-      <summary><h3>${a.audience}</h3>${I.chev}<q>${a.question}</q><span class="label" style="grid-column:1/-1">${a.cadence}</span></summary>
-      <div class="body">
-        <div><h4 style="margin-bottom:8px">What exists to anchor it today</h4><ul>${a.anchors.map(e => `<li><strong>${e.a}</strong> — ${e.d}</li>`).join("")}</ul></div>
-        <div><h4 style="margin-bottom:8px">What you must build</h4><ul>${a.build.map(e => `<li><strong>${e.a}</strong> — ${e.d}</li>`).join("")}</ul></div>
-        ${a.sources ? `<div style="grid-column:1/-1"><div class="rowhead"><h4>Sources</h4>${evTag("Confirmed")}</div>${sourceList(a.sources)}</div>` : ""}
-      </div>
-    </details>`).join("")}
-  </section>`;
-}
-
-/* ---------- shell ---------- */
-const RENDER = { brief: viewBrief, overview: viewOverview, controls: viewControls, tools: viewTools, compare: viewCompare, endstate: viewEndState, progress: viewProgress };
 
 function shell() {
   return `
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="disclaimer" role="note"><strong>Personal project · AI-assisted prototype.</strong> Public sources only; not affiliated with any institution; not vetted for decisions.</div>
-  <header class="topbar">
-    <div class="topbar-in">
-      <a class="brand" href="#/brief"><b>Frontier AI Controls</b><span>Emerging Tech Risk</span></a>
-      <button type="button" class="btn menu-btn no-print" id="menu-btn" aria-expanded="false" aria-controls="sidenav" aria-label="Menu">${I.menu}<span class="btn-txt">Menu</span></button>
-      <button type="button" class="btn no-print" id="theme-btn" aria-pressed="false" aria-label="Switch to dark theme">${I.moon}<span class="btn-txt">Dark</span></button>
-      <div class="search no-print" role="search">
-        ${I.search}
-        <label class="sr-only" for="q">Search controls and vendors</label>
-        <input id="q" type="search" placeholder="Search controls, vendors…" autocomplete="off" aria-controls="results">
-        <div class="results" id="results" hidden aria-live="polite"></div>
+  <div data-r="shell" style="display:flex; height:100vh; width:100vw; overflow:hidden; font-family:var(--font-sans); color:var(--fg-1); background:var(--bg-2);">
+
+    <!-- ============ MOBILE BAR / MENU / SEARCH (<=900px) ============ -->
+    <div class="m-only">
+      <div class="m-bar">
+        <button class="m-iconbtn" data-menu-toggle aria-label="${state.menuOpen ? "Close menu" : "Open menu"}">${state.menuOpen ? ICON.close : ICON.menu}</button>
+        <span style="display:inline-flex; align-items:center; gap:9px; flex:1; min-width:0;">
+          <span style="width:26px; height:26px; border-radius:50%; background:var(--brand-orange); display:grid; place-items:center; flex:none;"><span style="width:10px; height:10px; border-radius:50%; border:2.5px solid #fff;"></span></span>
+          <span style="font-family:var(--font-serif); font-weight:700; font-size:16px; letter-spacing:0.02em; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Technology Risk</span>
+        </span>
+        <button class="m-iconbtn" data-search-toggle aria-label="Search" style="${state.searchOpen ? "background:var(--brand-orange);" : ""}">${ICON.search}</button>
+      </div>
+      <div class="m-search" style="display:${state.searchOpen ? "block" : "none"}; background:var(--brand-navy); padding:0 14px 14px;">
+        <div style="position:relative;">
+          <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--fg-3); pointer-events:none;">${ICON.search}</span>
+          <input id="search-input-m" autocomplete="off" placeholder="Search controls, vendors&hellip;" style="font-family:var(--font-sans); font-size:15px; padding:11px 14px 11px 40px; width:100%; border:1px solid var(--line-2); border-radius:var(--radius-md); background:#fff;">
+          <div id="search-dropdown-m" style="display:none; margin-top:8px; max-height:50vh; overflow-y:auto; background:#fff; border:1px solid var(--line-2); border-radius:var(--radius-md); box-shadow:var(--shadow-lg);"></div>
+        </div>
+      </div>
+      <nav class="m-drawer" style="display:${state.menuOpen ? "block" : "none"}; background:var(--brand-navy); border-top:1px solid rgba(255,255,255,0.1); max-height:70vh; overflow-y:auto;">
+        ${navItem("brief", "star", "Executive Brief")}
+        ${navItem("overview", "info", "Overview &amp; Methodology")}
+        ${navItem("controls", "shield", "Control Rankings")}
+        ${navItem("tools", "grid", "Leading Vendors")}
+        ${navItem("compare", "bars", "Vendor Comparison")}
+        ${navItem("endstate", "users", "Third-Party Expectations")}
+        ${navItem("progress", "checkboard", "End State")}
+      </nav>
+    </div>
+
+    <aside data-r="side" style="width:248px; background:var(--brand-navy); color:#fff; flex:none; display:flex; flex-direction:column; height:100%;${state.view === "brief" ? " display:none;" : ""}">
+      <div style="padding:20px 18px; border-bottom:1px solid rgba(255,255,255,0.1);">
+        <span style="display:inline-flex; align-items:center; gap:9px;">
+          <span style="width:30px; height:30px; border-radius:50%; background:var(--brand-orange); display:grid; place-items:center; flex:none;">
+            <span style="width:12px; height:12px; border-radius:50%; border:2.5px solid #fff;"></span>
+          </span>
+          <span style="display:grid; line-height:1.05;">
+            <span style="font-family:var(--font-serif); font-weight:700; font-size:17px; letter-spacing:0.02em; color:#fff;">Technology Risk</span>
+            <span style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.55);">Frontier AI briefing</span>
+          </span>
+        </span>
+      </div>
+      <nav data-r="nav" style="padding:14px 12px; flex:1; overflow-y:auto;">
+        <div data-r="navlabel" style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:0 10px 8px;">Frontier AI Briefing</div>
+        ${navItem("brief", "star", "Executive Brief")}
+        ${navItem("overview", "info", "Overview &amp; Methodology")}
+        ${navItem("controls", "shield", "Control Rankings")}
+        ${navItem("tools", "grid", "Leading Vendors")}
+        ${navItem("compare", "bars", "Vendor Comparison")}
+        ${navItem("endstate", "users", "Third-Party Expectations")}
+        ${navItem("progress", "checkboard", "End State")}
+      </nav>
+    </aside>
+
+    <div data-r="main" style="flex:1; min-width:0; display:flex; flex-direction:column; height:100%;">
+      <div role="note" style="display:flex; align-items:flex-start; gap:10px; padding:10px 28px; background:var(--warning-bg); border-bottom:1px solid var(--warning-line); flex:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:2px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+        <div style="font-size:12.5px; line-height:1.5; color:var(--fg-1);"><b style="color:var(--warning); font-weight:700;">Prototype &mdash; for demonstration purposes only.</b> This dashboard and the information it contains were developed as part of a prototype/demonstration. Content has not been fully vetted and should not be relied upon for decision-making purposes.</div>
+      </div>
+      <header style="height:64px; border-bottom:1px solid var(--line-1); background:#fff; display:flex; align-items:center; padding:0 28px; gap:20px; flex:none;">
+        <div style="flex:1;">
+          <div style="font-size:12px; color:var(--fg-3);">Technology Risk &middot; Frontier AI briefing</div>
+          <div style="font-size:20px; font-weight:700; color:var(--fg-1); letter-spacing:-0.01em;">${VIEW_TITLES[state.view]}</div>
+        </div>
+        <div id="search-wrap" data-r="search" style="position:relative; display:flex; align-items:center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; left:11px; pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="search-input" autocomplete="off" placeholder="Search controls, vendors&hellip;" style="font-family:var(--font-sans); font-size:14px; padding:9px 12px 9px 34px; width:260px; border:1px solid var(--line-2); border-radius:var(--radius-pill); background:var(--bg-2);">
+          <div id="search-dropdown" style="display:none; position:absolute; top:46px; right:0; width:360px; max-height:60vh; overflow-y:auto; background:#fff; border:1px solid var(--line-2); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); z-index:50;"></div>
+        </div>
+      </header>
+
+      <div data-r="scroll" style="flex:1; overflow-y:auto;">
+        ${views()}
       </div>
     </div>
-  </header>
-  <div class="layout">
-    <nav class="sidenav" id="sidenav" aria-label="Sections">
-      <ul>${VIEWS.map(v => `<li><a class="navlink" href="#/${v.key}" data-view="${v.key}">${v.label}</a></li>`).join("")}</ul>
-    </nav>
-    <main id="main" tabindex="-1"></main>
   </div>`;
 }
-function footer() {
-  return `<footer class="site">Built entirely from publicly available information — vendor websites, regulator publications, press coverage, and research (see each item’s sources). No internal or non-public data. Rankings reflect a point-in-time view (November 2026) of a fast-moving market. Part of <a href="https://emergingtechrisk.com/">emergingtechrisk.com</a>.</footer>`;
+
+function views() {
+  switch (state.view) {
+    case "brief": return viewBrief();
+    case "overview": return viewOverview();
+    case "controls": return viewControls();
+    case "tools": return viewTools();
+    case "compare": return viewCompare();
+    case "endstate": return viewEndState();
+    case "progress": return viewProgress();
+    default: return viewOverview();
+  }
 }
 
-/* ---------- routing ---------- */
-function parseHash() {
-  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-  state.ctl = null; state.vendor = null; state.scrollTo = null;
-  if (parts[0] === "vendor" && TOOL_BY_ID[parts[1]]) {
-    state.view = "tools"; state.filter = "All"; state.vendor = parts[1]; state.scrollTo = "v-" + parts[1]; return;
+/* ---- EXECUTIVE BRIEF (landing page) ---- */
+/* Exposure comparison: 2024 mean time-to-exploit ~56 days vs under 10 hours in 2026
+   (Synack 2026); 30-day fix = common severity-band SLA. Axis 0–60 days. Illustrative. */
+const XB_SCENES = [
+  { t: "Before", v: "Fix lands first", atk: 56, atkL: "~8 weeks", fix: 30, fixL: "30 days" },
+  { t: "Now", v: "Door open ~30 days", atk: 0.4, atkL: "under 10 hrs", fix: 30, fixL: "30 days" },
+  { t: "With the five priorities", v: "Closed same day", atk: 0.4, atkL: "under 10 hrs", fix: 0.3, fixL: "same day" }
+];
+function viewBrief() {
+  const B = BRIEF;
+  const pct = d => Math.max(1.5, Math.min(100, d / 60 * 100));
+  const ctl = id => CONTROLS.find(c => c.id === id);
+  const go = [["overview", "Overview & methodology", "How the analysis was built"], ["controls", "Control rankings", "All ten controls, ranked, in detail"], ["tools", "Leading vendors", "Vendors mapped to each control"], ["compare", "Vendor comparison", "Side-by-side read within each category"], ["endstate", "Third-party expectations", "What to ask your suppliers"], ["progress", "End state", "What “done” looks like, by audience"]];
+  return `<div class="xb">
+    <section class="xb-hero">
+      <div>
+        <div class="xb-kicker">${B.label}</div>
+        <h1>${B.headline}</h1>
+        <p class="xb-lede">${B.lede}</p>
+        <div class="xb-cta">
+          <a class="xb-btn solid" data-xb-jump="xb-pri">See the five priorities ${ICON.arrow}</a>
+          <a class="xb-btn" data-goto="overview">Open the full briefing</a>
+        </div>
+      </div>
+      <figure class="xb-cmp" style="margin:0;">
+        <div class="xb-cmp-t">How long does a new weakness stay open?</div>
+        <div class="xb-cmp-s">When criminals can use it, versus when the fix is in place</div>
+        ${XB_SCENES.map(sc => `<div class="xb-scn">
+          <div class="xb-scn-h"><b>${sc.t}</b><span style="color:${sc.fix > sc.atk ? "var(--brand-orange)" : "var(--brand-blue-100)"};">${sc.v}</span></div>
+          <div class="xb-row"><span>Criminals can use it</span><span class="xb-track"><i class="atk" style="width:${pct(sc.atk)}%"></i></span><em>${sc.atkL}</em></div>
+          <div class="xb-row"><span>Fix in place</span><span class="xb-track"><i class="fix" style="width:${pct(sc.fix)}%"></i></span><em>${sc.fixL}</em></div>
+        </div>`).join("")}
+        <figcaption class="xb-cmp-src">Illustrative, on a 60-day scale, based on published 2024&ndash;2026 exploit-timing studies.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <div class="xb-h">What changed</div>
+      <div class="xb-cards">${B.changed.map((c, i) => `<div class="xb-card" style="border-top:3px solid ${["var(--risk-high)", "var(--brand-orange)", "var(--brand-blue)"][i]};"><h3>${c.t}</h3><p>${c.b}</p></div>`).join("")}</div>
+    </section>
+
+    <section>
+      <div class="xb-h">Why it matters to the business</div>
+      <div class="xb-impacts">${B.matters.map(m => `<div>${m}</div>`).join("")}</div>
+    </section>
+
+    <section id="xb-pri">
+      <div class="xb-h">Where to start: five priorities</div>
+      <div class="xb-sub">In order of how much risk each removes &mdash; the author&rsquo;s assessment</div>
+      <ol class="xb-pri">${B.priorities.map((p, i) => `<li><span class="n">${i + 1}</span><div><h3>${p.t}</h3><p>${p.b}</p><span class="xb-more" data-control="${ctl(p.ctl).rank}">See the detail ${ICON.arrow}</span></div></li>`).join("")}</ol>
+    </section>
+
+    <section>
+      <div class="xb-h">What &ldquo;done&rdquo; looks like</div>
+      <div class="xb-sub">Five statements you should be able to make &mdash; with evidence, not reassurance</div>
+      <div class="xb-done">${B.done.map(d => `<div>${ICON.check}<span>${d}</span></div>`).join("")}</div>
+    </section>
+
+    <section class="xb-dec">
+      <div class="xb-h">What leaders need to decide</div>
+      <div class="xb-cards">${B.decisions.map((d, i) => `<div class="xb-card"><span class="card-n">${i + 1}</span><h3>${d.t}</h3><p>${d.b}</p></div>`).join("")}</div>
+    </section>
+
+    <section>
+      <div class="xb-h">Go deeper</div>
+      <div class="xb-go">${go.map(([k, t, d]) => `<a data-goto="${k}"><b>${t}</b><span>${d}</span></a>`).join("")}</div>
+    </section>
+
+    <div class="xb-src">Sources for the facts on this page: ${B.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`).join(" &middot; ")}. Priorities, statements of &ldquo;done,&rdquo; and leadership decisions are the author&rsquo;s assessment; the timing comparison is illustrative.</div>
+  </div>`;
+}
+
+/* ---- OVERVIEW ---- */
+function overviewCard(goto, iconSpan, title, body) {
+  return `<a data-goto="${goto}" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:22px 24px; cursor:pointer; display:block;">
+    <div style="display:flex; align-items:center; gap:10px;">${iconSpan}
+      <div style="font-size:15px; font-weight:700; color:var(--fg-1);">${title}</div>
+    </div>
+    <div style="font-size:13.5px; color:var(--fg-2); line-height:1.55; margin-top:10px;">${body}</div>
+  </a>`;
+}
+
+function methodItem(n, title, body) {
+  return `<div>
+    <div style="display:flex; align-items:center; gap:9px;"><span style="font-family:var(--font-mono); font-size:13px; font-weight:700; color:var(--brand-orange);">${n}</span><div style="font-size:14px; font-weight:700; color:var(--fg-1);">${title}</div></div>
+    <div style="font-size:13.5px; color:var(--fg-2); line-height:1.55; margin-top:7px;">${body}</div>
+  </div>`;
+}
+
+function chipNums(nums) {
+  return nums.map(n => controlChip(n)).join("");
+}
+
+function viewOverview() {
+  return `<div style="padding:28px; display:grid; gap:20px; max-width:1360px;">
+
+    <div style="background:var(--brand-navy); color:#fff; border-radius:var(--radius-md); padding:36px 40px;">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--brand-orange);">Frontier AI risk &middot; Technology Risk briefing</div>
+      <div style="font-family:var(--font-serif); font-size:34px; font-weight:700; line-height:1.2; letter-spacing:-0.01em; margin-top:12px; max-width:940px;">Frontier AI Risk Reduction</div>
+      <div style="font-size:15px; line-height:1.6; color:rgba(255,255,255,0.82); margin-top:14px; max-width:940px;">Frontier AI mostly sharpens familiar attacks &mdash; faster, at scale, more believable &mdash; while turning your own AI into a new surface to defend. A mature organization already runs most of these controls; the shift is in their speed and shape. Ranked here by risk-reduction value.</div>
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-top:16px;">Data as of November 2026</div>
+    </div>
+
+    <div>
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">How frontier AI changes the risk</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Every ranked control answers one of two shifts</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+        <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); border-top:3px solid var(--risk-high); padding:22px 24px; display:flex; flex-direction:column;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--risk-high-bg); color:var(--risk-high); display:grid; place-items:center; flex:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg></span>
+            <div style="font-size:15px; font-weight:700; color:var(--fg-1);">A sharper attacker</div>
+          </div>
+          <div style="font-size:13.5px; color:var(--fg-2); line-height:1.55; margin-top:10px; flex:1;">Speed, scale, and believable impersonation compress every attack. The answer is existing controls moved to machine speed and phishing-resistance &mdash; not new tooling.</div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-1);">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3); margin-right:3px;">Controls</span>
+            ${chipNums([1,2,3,4,7,9,10])}
+          </div>
+        </div>
+        <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); border-top:3px solid var(--brand-blue); padding:22px 24px; display:flex; flex-direction:column;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--brand-blue-050); color:var(--brand-blue); display:grid; place-items:center; flex:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 9h6v6H9z"></path><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path><path d="M20 9h3"></path><path d="M20 14h3"></path><path d="M1 9h3"></path><path d="M1 14h3"></path></svg></span>
+            <div style="font-size:15px; font-weight:700; color:var(--fg-1);">AI as a new attack surface</div>
+          </div>
+          <div style="font-size:13.5px; color:var(--fg-2); line-height:1.55; margin-top:10px; flex:1;">Your own models, agents, and their credentials &mdash; and data leaving through prompts &mdash; are new assets and attack paths. These controls are genuinely new.</div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-1);">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3); margin-right:3px;">Controls</span>
+            ${chipNums([5,6,8])}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">What this dashboard covers</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Five connected views built on one underlying model of the risk</div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:14px;">
+        ${overviewCard("controls", '<span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--brand-orange-050); color:var(--brand-orange-700); display:grid; place-items:center; flex:none;">'+ICON.shield+'</span>', "Control rankings", "The ten controls ranked by risk-reduction value, each with why it ranks there, the shift it must make for the AI threat, what to measure, and the vendors that support it.")}
+        ${overviewCard("tools", '<span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--brand-blue-050); color:var(--brand-blue); display:grid; place-items:center; flex:none;">'+ICON.grid+'</span>', "Leading vendors", "Representative market leaders across all ten control domains &mdash; from exposure validation and remediation to identity, detection, data &amp; AI, and fraud &mdash; each with strengths, considerations, and references.")}
+        ${overviewCard("compare", '<span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--brand-blue-050); color:var(--brand-blue); display:grid; place-items:center; flex:none;">'+ICON.bars+'</span>', "Vendor comparison", "How the leaders within each category compare on capability, autonomy, maturity, and enterprise scale &mdash; a relative read to frame a shortlist.")}
+        ${overviewCard("endstate", '<span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--gray-100); color:var(--brand-navy); display:grid; place-items:center; flex:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span>', "Third-party expectations", "What to expect from third parties &mdash; five expectations drawn from the ranked controls, how they scale by tier, the survey questions with good answers and red flags, and how to enforce them across the relationship.")}
+        ${overviewCard("progress", '<span style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--brand-orange-050); color:var(--brand-orange-700); display:grid; place-items:center; flex:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span>', "End state", "The desired end state in five statements &mdash; what &ldquo;done&rdquo; means and how you&rsquo;d know it&rsquo;s true &mdash; and how it is evidenced for the board, regulators, the executive committee, and institutional clients.")}
+      </div>
+    </div>
+
+    <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:26px 30px;">
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">Methodology</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">How the ranking, value tiers, sequencing, and vendor lists were built</div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:26px 40px; margin-top:20px;">
+        ${methodItem("01", "How controls were ranked", "Each control is scored on residual-risk reduction against the frontier AI threat &mdash; both AI-accelerated attacks and the new risks of an organization&rsquo;s own AI adoption &mdash; i.e. how much exposure it removes once other controls are in place, weighted for feasibility (cost, time, and effort to reach target state). The two combine into the ordered list; ties break toward controls that enable others.")}
+        ${methodItem("02", "Value tiers", '<b style="color:var(--risk-critical);">Critical</b> controls break the most common AI attack chains at the front door &mdash; validation, identity, remediation speed, and privilege &mdash; and contain your own agents when they misbehave. <b style="color:var(--risk-high);">High</b> controls contain, govern, or close newer gaps. Tiers express contribution to risk reduction, not urgency alone.')}
+        ${methodItem("03", "Current state &amp; required shift", "Baselines assume a mature large-bank security program. Most controls already exist &mdash; the frontier AI threat changes their required speed and shape, not their names. Each control names the specific shift from today&rsquo;s practice to what the AI threat demands.")}
+        ${methodItem("04", "Vendor selection", "Vendors are representative leaders per control domain, chosen on capability fit, independent evidence (benchmarks, analyst standing, deployment scale), and relevance to a regulated bank. The list is illustrative, not an approved shortlist, and not exhaustive.")}
+        ${methodItem("05", "Vendor comparison scoring", "Within each category, vendors are scored on a relative 1&ndash;5 scale across capability, autonomy, maturity, and enterprise scale. Scores are a qualitative read of public positioning to frame a shortlist &mdash; not a formal evaluation or proof-of-value result.")}
+        ${methodItem("06", "Sources &amp; limitations", "Vendor capabilities are as reported by the companies and public sources (see each card&rsquo;s references) and are not independently verified here. This is a decision aid, not a control assessment or a procurement recommendation; any adoption is subject to diligence and model-risk review.")}
+      </div>
+      <div style="margin-top:22px; border-top:1px solid var(--line-1); padding-top:16px; display:flex; align-items:flex-start; gap:10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+        <div style="font-size:13px; color:var(--fg-3); line-height:1.55;">Built entirely from publicly available information &mdash; vendor websites, public benchmarks, press coverage, and analyst commentary (see each vendor card&rsquo;s references). It contains no internal or non-public data. Rankings and vendor lists reflect a point-in-time view (November 2026; first published July 2026) of a fast-moving market and should be refreshed as the threat and tooling evolve. November 2026 update: agent containment moved from #9 to #5 and was raised to Critical; vendor ownership and product names updated after 2025&ndash;26 acquisitions; regulatory anchors updated for SR 26-2 and OCC Bulletin 2026-54.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---- CONTROLS ---- */
+function viewControls() {
+  const sel = CONTROLS.find(c => c.rank === state.selected) || CONTROLS[0];
+
+  const kpis = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px;">
+    ${kpiCard("Controls ranked in detail", "10", "var(--brand-navy)", "justification, required shift, metrics, and vendors below")}
+    ${kpiCard("Critical value", String(CONTROLS.filter(c => c.value === "Critical").length), "var(--risk-critical)", "validation, identity, remediation speed, privilege, agent containment")}
+    ${kpiCard("Additional high-value", "+10", "var(--brand-navy)", "controls 11&ndash;20, rounding out the High tier")}
+    ${kpiCard("Leading vendors mapped", String(TOOLS.length), "var(--brand-blue)", "across the full control set")}
+  </div>`;
+
+  const rankedList = CONTROLS.map(c => {
+    const bg = state.selected === c.rank ? "var(--brand-blue-050)" : "#fff";
+    return `<div data-pick="${c.rank}" style="display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center; padding:11px 20px; border-top:1px solid var(--line-1); cursor:pointer; background:${bg};">
+      <span style="font-family:var(--font-mono); font-size:17px; font-weight:600; color:var(--brand-orange);">${c.rank}</span>
+      <div style="min-width:0;">
+        <div style="font-size:14px; font-weight:600; color:var(--fg-1); line-height:1.3;">${c.name}</div>
+        <div style="font-size:12px; color:var(--fg-3); margin-top:1px;">${c.tag}</div>
+      </div>
+      <div style="display:grid; gap:4px; justify-items:end;">
+        <span style="font-size:11px; font-weight:700; color:#fff; background:${valueBg[c.value]}; padding:2px 9px; border-radius:var(--radius-pill); white-space:nowrap;">${c.value}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  const shiftRows = sel.shift.map(s => `<div style="display:grid; grid-template-columns:1fr 28px 1fr; gap:10px; align-items:center;">
+    <div style="background:var(--bg-2); border:1px solid var(--line-1); border-radius:var(--radius-sm); padding:10px 14px; font-size:13.5px; color:var(--fg-2); line-height:1.4;">${s.f}</div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="justify-self:center;"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+    <div style="background:var(--brand-orange-050); border:1px solid var(--brand-orange-100); border-radius:var(--radius-sm); padding:10px 14px; font-size:13.5px; color:var(--fg-1); font-weight:600; line-height:1.4;">${s.t}</div>
+  </div>`).join("");
+
+  const measures = sel.measure.map(m => `<div style="display:flex; gap:9px; align-items:flex-start;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:2px;"><path d="M20 6 9 17l-5-5"></path></svg>
+    <span style="font-size:13.5px; color:var(--fg-2); line-height:1.45;">${m}</span>
+  </div>`).join("");
+
+  // Derived from the vendor data (TOOLS) so the control cards and vendor views cannot drift apart.
+  const selVendors = TOOLS.filter(t => t.controls.includes(String(sel.rank))).map(t => t.name);
+  const toolTags = selVendors.map(t => `<span style="font-size:12.5px; font-weight:600; color:var(--fg-1); background:var(--bg-2); border:1px solid var(--line-2); padding:4px 12px; border-radius:var(--radius-pill);">${t}</span>`).join("");
+
+  const detail = `<div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:24px 28px;">
+    <div style="display:flex; align-items:flex-start; gap:18px;">
+      <span style="font-family:var(--font-mono); font-size:44px; font-weight:600; color:var(--brand-orange); line-height:1;">${sel.rank}</span>
+      <div style="flex:1;">
+        <div style="font-size:21px; font-weight:700; color:var(--fg-1); letter-spacing:-0.01em; line-height:1.25;">${sel.name}</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <span style="font-size:11.5px; font-weight:700; color:#fff; background:${valueBg[sel.value]}; padding:2px 9px; border-radius:var(--radius-pill);">${sel.value} value</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:22px;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">Why it ranks here</div>
+      <div style="font-size:14.5px; color:var(--fg-2); line-height:1.6; margin-top:8px; max-width:760px;">${sel.why}</div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px;">
+      <div style="background:var(--brand-blue-050); border:1px solid var(--line-1); border-left:3px solid var(--brand-blue); border-radius:var(--radius-sm); padding:14px 16px;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>
+          <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--brand-blue);">Where it fits in layered defense</div>
+        </div>
+        <div style="font-size:13.5px; color:var(--fg-2); line-height:1.5; margin-top:8px;">${sel.layer}</div>
+      </div>
+      <div style="background:var(--risk-high-bg); border:1px solid var(--line-1); border-left:3px solid var(--risk-high); border-radius:var(--radius-sm); padding:14px 16px;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--risk-high)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+          <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--risk-high);">If it&rsquo;s missing or it fails</div>
+        </div>
+        <div style="font-size:13.5px; color:var(--fg-2); line-height:1.5; margin-top:8px;">${sel.ifFails}</div>
+      </div>
+    </div>
+    <div style="margin-top:22px;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">The required shift</div>
+      <div style="display:grid; gap:10px; margin-top:10px;">${shiftRows}</div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:22px;">
+      <div>
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">What to measure</div>
+        <div style="display:grid; gap:8px; margin-top:10px;">${measures}</div>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">Automation leverage</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">${toolTags}</div>
+        <a data-goto="tools" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--brand-blue); cursor:pointer; margin-top:14px;">
+          <span>Compare leading vendors</span>${ICON.arrow}
+        </a>
+      </div>
+    </div>
+  </div>`;
+
+  const extended = EXTENDED.map(e => `<div style="display:grid; grid-template-columns:42px 1fr; gap:14px; padding:15px 22px; border-top:1px solid var(--line-1);">
+    <span style="font-family:var(--font-mono); font-size:18px; font-weight:600; color:var(--brand-orange); line-height:1.2;">${e.n}</span>
+    <div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:14.5px; font-weight:700; color:var(--fg-1);">${e.name}</span>
+        <span style="font-size:10.5px; font-weight:700; color:#fff; background:var(--risk-high); padding:1px 9px; border-radius:var(--radius-pill);">High</span>
+      </div>
+      <div style="font-size:12.5px; color:var(--fg-2); line-height:1.5; margin-top:5px;">${e.why}</div>
+      <div style="font-size:11.5px; font-weight:600; color:var(--brand-blue); margin-top:7px;">${e.layer}</div>
+    </div>
+  </div>`).join("");
+
+  return `<div style="padding:28px; display:grid; gap:20px;">
+    ${kpis}
+    <div style="display:grid; grid-template-columns:minmax(380px,430px) 1fr; gap:20px; align-items:start;">
+      <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+        <div style="padding:16px 20px 12px;">
+          <div style="font-size:15px; font-weight:700; color:var(--fg-1);">Top 10 controls by risk-reduction value</div>
+          <div style="font-size:12px; color:var(--fg-3); margin-top:2px;">Select a control to see justification and required shift</div>
+        </div>
+        ${rankedList}
+      </div>
+      ${detail}
+    </div>
+    <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="padding:18px 22px 6px;">
+        <div style="font-size:15px; font-weight:700; color:var(--fg-1);">Beyond the top ten &mdash; the next High-value controls</div>
+        <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">If the program widens beyond the ten, these round out the High tier &mdash; strong risk reduction, just below the top ten. The list stops before Medium/Low.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr);">${extended}</div>
+      <div style="border-top:1px solid var(--line-1); background:var(--gray-025); padding:14px 22px; display:flex; gap:10px; align-items:flex-start;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:1px;"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg>
+        <div style="font-size:12.5px; color:var(--fg-3); line-height:1.5;"><b style="color:var(--fg-2);">Where this list stops.</b> ${MEDLOW_NOTE}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function kpiCard(label, value, valueColor, sub) {
+  return `<div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:20px;">
+    <div style="font-size:13px; color:var(--fg-3); font-weight:600;">${label}</div>
+    <div style="font-family:var(--font-mono); font-size:32px; font-weight:600; color:${valueColor}; letter-spacing:-0.01em; margin-top:10px;">${value}</div>
+    <div style="font-size:12px; color:var(--fg-3); margin-top:6px;">${sub}</div>
+  </div>`;
+}
+
+/* ---- TOOLS ---- */
+function viewTools() {
+  const chips = DOMAINS.map(d => {
+    const on = state.filter === d.key;
+    const c = on ? "#fff" : "var(--fg-2)";
+    const bg = on ? "var(--brand-navy)" : "#fff";
+    const line = on ? "var(--brand-navy)" : "var(--line-2)";
+    return `<a data-filter="${d.key}" style="font-size:13px; font-weight:600; padding:7px 15px; border-radius:var(--radius-pill); cursor:pointer; color:${c}; background:${bg}; border:1px solid ${line};">${d.label}</a>`;
+  }).join("");
+
+  const cards = TOOLS.filter(t => state.filter === "All" || t.domain === state.filter).map(t => {
+    const [cc, cbg, cln] = domainMap[t.domain] || domainMap.Validate;
+    const open = !!state.open[t.id];
+    const controlChips = t.controls.map(cn => `<span data-control="${cn}" title="Control ${cn} — ${NAME_BY_NUM[Number(cn)] || ("Control " + cn)}" style="cursor:pointer; font-family:var(--font-mono); font-size:12.5px; font-weight:700; color:var(--brand-orange); background:var(--brand-orange-050); border:1px solid var(--brand-orange-100); border-radius:var(--radius-xs); padding:1px 7px;">${cn}</span>`).join("");
+
+    const body = open ? `<div style="border-top:1px solid var(--line-1); padding:20px 22px; display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:28px; background:var(--gray-025);">
+      <div>
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">What it does</div>
+        <div style="font-size:13.5px; color:var(--fg-2); line-height:1.55; margin-top:8px;">${t.detail}</div>
+        <div style="font-size:13px; color:var(--fg-1); font-weight:600; margin-top:12px;">Best fit: <span style="font-weight:400; color:var(--fg-2);">${t.fit}</span></div>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">Strengths</div>
+        <div style="display:grid; gap:7px; margin-top:8px;">
+          ${t.strengths.map(s => `<div style="display:flex; gap:8px; align-items:flex-start;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:2px;"><path d="M20 6 9 17l-5-5"></path></svg>
+            <span style="font-size:13px; color:var(--fg-2); line-height:1.45;">${s}</span></div>`).join("")}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3);">Considerations</div>
+        <div style="display:grid; gap:7px; margin-top:8px;">
+          ${t.considerations.map(s => `<div style="display:flex; gap:8px; align-items:flex-start;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:2px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+            <span style="font-size:13px; color:var(--fg-2); line-height:1.45;">${s}</span></div>`).join("")}
+        </div>
+      </div>
+      <div style="grid-column:1 / -1; border-top:1px solid var(--line-1); padding-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3); margin-right:2px;">References</span>
+        ${t.links.map(ln => `<a href="${ln.url}" target="_blank" rel="noopener" style="font-size:12.5px; font-weight:600; color:var(--brand-blue); text-decoration:none; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line-2); border-radius:var(--radius-pill); padding:3px 11px;">${ICON.extlink}<span>${ln.label}</span></a>`).join("")}
+      </div>
+    </div>` : "";
+
+    return `<div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div data-toggle="${t.id}" style="display:grid; grid-template-columns:240px 1fr 128px 176px 26px; gap:18px; align-items:center; padding:16px 22px; cursor:pointer;">
+        <div>
+          <div style="font-size:16px; font-weight:700; color:var(--fg-1);">${t.name}</div>
+          <span style="display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:${cc}; background:${cbg}; border:1px solid ${cln}; padding:1px 9px; border-radius:var(--radius-pill); margin-top:5px;">${t.cat}</span>
+        </div>
+        <div style="font-size:13.5px; color:var(--fg-2); line-height:1.45;">${t.tag}</div>
+        <div>
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3);">Serves controls</div>
+          <div style="display:flex; gap:5px; margin-top:5px;">${controlChips}</div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3);">Maturity</div>
+          <div style="font-size:13.5px; font-weight:600; color:var(--fg-1); margin-top:2px;">${t.maturity}</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:${open ? "rotate(180deg)" : "rotate(0deg)"}; transition:transform 160ms cubic-bezier(0.2,0,0,1);"><path d="m6 9 6 6 6-6"></path></svg>
+      </div>
+      ${body}
+    </div>`;
+  }).join("");
+
+  return `<div style="padding:28px; display:grid; gap:16px; max-width:1360px;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">${chips}</div>
+    <div style="font-size:12.5px; color:var(--fg-3); margin-top:-6px;">Representative leaders per control domain &mdash; not an exhaustive list. Capabilities as reported by vendors and public sources; any shortlist is subject to diligence and model-risk review.</div>
+    ${cards}
+  </div>`;
+}
+
+/* ---- COMPARE ---- */
+function viewCompare() {
+  const legend = `<div style="display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:280px;">
+      <div style="font-size:15px; font-weight:700; color:var(--fg-1);">How the leaders compare within each category</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Relative standing of same-category peers &mdash; a qualitative read from public information, not a scored evaluation.</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--fg-3);">
+      <span>Weaker</span>
+      <div style="display:flex; gap:3px;">
+        <span style="width:17px; height:13px; border-radius:3px; background:var(--gray-100);"></span>
+        <span style="width:17px; height:13px; border-radius:3px; background:var(--brand-blue-050);"></span>
+        <span style="width:17px; height:13px; border-radius:3px; background:var(--brand-blue-100);"></span>
+        <span style="width:17px; height:13px; border-radius:3px; background:var(--brand-blue);"></span>
+        <span style="width:17px; height:13px; border-radius:3px; background:var(--brand-navy);"></span>
+      </div>
+      <span>Stronger</span>
+    </div>
+  </div>`;
+
+  const groups = COMPARE_GROUPS.map(d => {
+    const rows = TOOLS.filter(t => d.keys.includes(t.domain));
+    if (!rows.length) return "";
+    const headerCols = compareDims.map(dim => `<span>${dim}</span>`).join("");
+    const rowHtml = rows.map(t => {
+      const sc = SCORES[t.id] || [3,3,3,3];
+      const url = (t.links && t.links[0]) ? t.links[0].url : "#";
+      const cells = compareDims.map((_, i) => {
+        const sh = compareShade(sc[i]);
+        return `<div style="height:38px; border-radius:var(--radius-sm); background:${sh.bg}; color:${sh.fg}; display:grid; place-items:center; font-family:var(--font-mono); font-size:14px; font-weight:600;">${sc[i]}</div>`;
+      }).join("");
+      return `<div style="display:grid; grid-template-columns:230px repeat(4, 1fr); gap:8px; align-items:center; padding:8px 22px; border-top:1px solid var(--line-1);">
+        <div style="padding-right:12px;">
+          <a href="${url}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:700; color:var(--brand-blue); text-decoration:none;"><span>${t.name}</span>${ICON.extlink}</a>
+          <div style="font-size:11.5px; color:var(--fg-3); margin-top:2px;">${t.maturity}</div>
+        </div>
+        ${cells}
+      </div>`;
+    }).join("");
+    return `<div data-r="scrollx" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="padding:14px 22px; background:var(--brand-navy); color:#fff; font-size:13px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase;">${d.label}</div>
+      <div style="display:grid; grid-template-columns:230px repeat(4, 1fr); gap:16px; padding:12px 22px 10px; font-size:11px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--fg-3); border-bottom:1px solid var(--line-1);">
+        <span>Vendor</span>${headerCols}
+      </div>
+      ${rowHtml}
+    </div>`;
+  }).join("");
+
+  const note = `<div style="display:flex; gap:10px; align-items:flex-start; background:var(--gray-025); border:1px solid var(--line-1); border-radius:var(--radius-md); padding:14px 18px;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:1px;"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+    <div style="font-size:12.5px; color:var(--fg-3); line-height:1.5;">Ratings are a relative, five-point read across peers in the same category, drawn from public information and vendor claims (see each vendor&rsquo;s references in Leading Vendors). They are a discussion aid for shortlisting, not a substitute for a formal evaluation, proof-of-value, or model-risk review.</div>
+  </div>`;
+
+  return `<div style="padding:28px; display:grid; gap:20px; max-width:1360px;">${legend}${groups}${note}</div>`;
+}
+
+/* ---- END STATE (Third-party expectations) ---- */
+function viewEndState() {
+  const themes = TP_THEMES.map(p => `<div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:18px; display:flex; flex-direction:column;">
+    <div style="font-family:var(--font-serif); font-size:17px; font-weight:700; color:var(--brand-navy); line-height:1.25;">${p.name}</div>
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.5; margin-top:8px; flex:1;">${p.body}</div>
+    <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-3); margin-top:12px;">${p.refs}</div>
+  </div>`).join("");
+
+  const tiers = TP_TIERS.map(t => `<div style="border:1px solid var(--line-1); border-radius:var(--radius-sm); border-top:3px solid ${t.accent}; padding:16px 18px;">
+    <div style="font-size:14px; font-weight:700; color:var(--fg-1);">${t.tier}</div>
+    <div style="font-size:12.5px; color:var(--fg-3); line-height:1.45; margin-top:6px;">${t.scope}</div>
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.5; margin-top:10px; padding-top:10px; border-top:1px solid var(--line-1);">${t.expect}</div>
+  </div>`).join("");
+
+  const surveyRows = VENDORS.map(v => {
+    const [sc, sbg, sln] = scopeMap[v.scope] || scopeMap["All tiers"];
+    return `<div style="display:grid; grid-template-columns:1.15fr 1.1fr 0.95fr 0.8fr; gap:20px; align-items:start; padding:13px 22px; border-top:1px solid var(--line-1);">
+      <div>
+        <span style="display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:${sc}; background:${sbg}; border:1px solid ${sln}; padding:1px 8px; border-radius:var(--radius-pill); margin-bottom:6px;">${v.scope}</span>
+        <div style="font-size:13.5px; font-weight:600; color:var(--fg-1); line-height:1.45;">${v.ask}</div>
+      </div>
+      <span style="font-size:13px; color:var(--fg-2); line-height:1.45;">${v.good}</span>
+      <span style="font-size:13px; color:var(--fg-2); line-height:1.45;">${v.hold}</span>
+      <span style="font-size:13px; color:var(--risk-high); line-height:1.45;">${v.flag}</span>
+    </div>`;
+  }).join("");
+
+  const lifecycle = TP_LIFECYCLE.map(s => `<div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:18px 20px;">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:#fff; background:var(--brand-orange); border-radius:var(--radius-xs); padding:1px 7px;">${s.n}</span>
+      <div style="font-size:14px; font-weight:700; color:var(--fg-1);">${s.step}</div>
+    </div>
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.5; margin-top:10px;">${s.body}</div>
+  </div>`).join("");
+
+  const reciprocal = RECIPROCAL.map(r => `<div style="display:grid; grid-template-columns:220px 1fr 1.35fr; gap:24px; align-items:start; padding:15px 24px; border-top:1px solid var(--line-1);">
+    <div style="font-size:14px; font-weight:700; color:var(--brand-navy); border-left:3px solid var(--brand-orange); padding-left:13px; line-height:1.3;">${r.theme}</div>
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.5;">${r.require}</div>
+    <div style="display:flex; gap:9px; align-items:flex-start;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:3px;"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span style="font-size:13.5px; color:var(--fg-1); font-weight:600; line-height:1.45;">${r.demonstrate}</span>
+    </div>
+  </div>`).join("");
+
+  return `<div style="padding:28px; display:grid; gap:20px; max-width:1400px;">
+
+    <div style="background:var(--brand-navy); color:#fff; border-radius:var(--radius-md); padding:28px 32px;">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--brand-orange);">Third-party &amp; vendor risk</div>
+      <div style="font-family:var(--font-serif); font-size:26px; font-weight:700; line-height:1.25; margin-top:10px; max-width:960px;">Frontier AI risk extends to everyone who touches your data &mdash; your controls are only as strong as your weakest third party.</div>
+      <div style="font-size:14px; line-height:1.6; color:rgba(255,255,255,0.82); margin-top:12px; max-width:960px;">The bar you set for yourself is the bar to expect from third parties. Expectations rise with the sensitivity of the data they touch and how much you depend on them. This is what &ldquo;good&rdquo; looks like &mdash; and what to hold them accountable for.</div>
+    </div>
+
+    <div>
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">What to expect from third parties</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Five expectations, each drawn from the ranked controls</div>
+      <div style="display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin-top:14px;">${themes}</div>
+    </div>
+
+    <div style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:20px 24px;">
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">Expectations scale with access</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">How far to push depends on the data a third party touches and how much you depend on them</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px;">${tiers}</div>
+    </div>
+
+    <div data-r="scrollx" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="padding:16px 22px 12px;">
+        <div style="font-size:16px; font-weight:700; color:var(--fg-1);">The survey &mdash; what to ask and what to hold them to</div>
+        <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Scoped by vendor tier &mdash; the response that counts, how to make it stick, and the answer that should stop the deal. Continuous testing focuses on critical vendors; lighter tiers rely on attestation.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.15fr 1.1fr 0.95fr 0.8fr; gap:20px; padding:8px 22px 10px; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3);">
+        <span>What to ask</span><span>What good sounds like</span><span>Hold them to it</span><span style="color:var(--risk-high);">Red flag</span>
+      </div>
+      ${surveyRows}
+    </div>
+
+    <div>
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">Holding them to it across the relationship</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">Expectations are enforced at every stage &mdash; not just at onboarding</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:14px;">${lifecycle}</div>
+    </div>
+
+    <div style="background:var(--brand-navy); color:#fff; border-radius:var(--radius-md); padding:26px 32px; margin-top:4px;">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--brand-orange);">When the tables turn</div>
+      <div style="font-family:var(--font-serif); font-size:24px; font-weight:700; line-height:1.25; margin-top:10px; max-width:960px;">The bar you set is the bar you&rsquo;re held to.</div>
+      <div style="font-size:14px; line-height:1.6; color:rgba(255,255,255,0.82); margin-top:12px; max-width:960px;">You are a third party to your own clients and partners &mdash; the same questions you ask, they ask of you. Every expectation above has a mirror: the evidence you must keep exam-ready to demonstrate in return.</div>
+    </div>
+    <div data-r="scrollx" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="display:grid; grid-template-columns:220px 1fr 1.35fr; gap:24px; padding:13px 24px 11px; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3); border-bottom:1px solid var(--line-1);">
+        <span>Expectation</span><span>What you require of third parties</span><span style="color:var(--brand-orange);">What you must demonstrate in return</span>
+      </div>
+      ${reciprocal}
+      <div style="border-top:1px solid var(--line-1); background:var(--gray-025); padding:14px 24px; display:flex; gap:10px; align-items:flex-start;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:1px;"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+        <div style="font-size:12.5px; color:var(--fg-3); line-height:1.5;">Packaged for client due diligence: a SOC 2 Type II report, ISO 27001 certification, and a completed SIG / CAIQ questionnaire &mdash; kept current so the answers you give match the bar you hold others to.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---- PROGRESS (Desired end state) ---- */
+function viewProgress() {
+  const pillars = PILLARS.map(p => `<div style="display:grid; grid-template-columns:236px 1fr 1fr 128px; gap:22px; align-items:start; padding:17px 24px; border-top:1px solid var(--line-1);">
+    <div style="font-family:var(--font-serif); font-size:17px; font-weight:700; color:var(--brand-navy); line-height:1.25; border-left:3px solid var(--brand-orange); padding-left:13px;">${p.name}</div>
+    <div style="font-size:13.5px; color:var(--fg-1); line-height:1.5;">${p.state}</div>
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.5;">${p.evidence}</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      ${p.ctrls.map(cn => controlChip(Number(cn), { size: 26, font: "13px" })).join("")}
+    </div>
+  </div>`).join("");
+
+  const evidenceItem = (e, icon) => `<div style="display:flex; gap:10px; align-items:flex-start;">
+    ${icon}
+    <div style="font-size:13px; color:var(--fg-2); line-height:1.45;"><b style="color:var(--fg-1); font-weight:700;">${e.a}</b> &mdash; ${e.d}</div></div>`;
+  const anchorIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:3px;"><path d="M20 6 9 17l-5-5"></path></svg>';
+  const buildIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:3px;"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>';
+
+  const audiences = AUDIENCES.map(a => `<div style="display:grid; grid-template-columns:180px 0.8fr 1.15fr 1.3fr; gap:24px; align-items:start; padding:18px 24px; border-top:1px solid var(--line-1);">
+    <div style="border-left:3px solid var(--brand-orange); padding-left:14px;">
+      <div style="font-size:16px; font-weight:700; color:var(--brand-navy); line-height:1.2;">${a.audience}</div>
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--fg-3); margin-top:6px; line-height:1.4;">${a.cadence}</div>
+    </div>
+    <div style="font-family:var(--font-serif); font-size:16px; font-weight:600; color:var(--fg-1); line-height:1.3; font-style:italic;">&ldquo;${a.question}&rdquo;</div>
+    <div style="display:grid; gap:11px;">${a.anchors.map(e => evidenceItem(e, anchorIcon)).join("")}</div>
+    <div style="display:grid; gap:11px;">${a.build.map(e => evidenceItem(e, buildIcon)).join("")}</div>
+  </div>`).join("");
+
+  const assuranceGap = `<div style="background:#fff; border:1px solid var(--line-1); border-top:3px solid var(--brand-orange); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); padding:20px 24px;">
+    <div style="font-size:15px; font-weight:700; color:var(--fg-1);">Where assurance comes from when no standard exists yet</div>
+    <div style="font-size:13.5px; color:var(--fg-2); line-height:1.6; margin-top:8px; max-width:1080px;">There is still no settled frontier AI standard &mdash; no certification and no peer benchmark, and the first examiner framework for generative and agentic AI (OCC Bulletin 2026-54, November 2026) is a supervisory tool, not a rule. That does not make independent assurance impossible; it changes what evidence anchors to. It rests on three foundations: <b style="color:var(--fg-1);">existing authorities</b> where they already reach (FFIEC and cybersecurity expectations, SR 26-2 for models, the OCC&rsquo;s 2026 framework for generative and agentic AI, SOC 2 / ISO 27001 for clients); <b style="color:var(--fg-1);">your own published control standard</b> &mdash; the ten controls with quantitative targets &mdash; which gives internal audit and external assessors a benchmark to test against; and <b style="color:var(--fg-1);">exploit-validated technical evidence</b>, which proves posture directly and needs no framework to interpret. Until external standards mature, your published standard is the standard &mdash; publishing it, measuring against it, and inviting independent challenge to it is the work.</div>
+  </div>`;
+
+  return `<div style="padding:28px; display:grid; gap:20px; max-width:1400px;">
+    <div style="background:var(--brand-navy); color:#fff; border-radius:var(--radius-md); padding:28px 32px;">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--brand-orange);">The destination</div>
+      <div style="font-family:var(--font-serif); font-size:26px; font-weight:700; line-height:1.25; margin-top:10px; max-width:960px;">The desired end state &mdash; five statements that define &ldquo;done.&rdquo;</div>
+      <div style="font-size:14px; line-height:1.6; color:rgba(255,255,255,0.82); margin-top:12px; max-width:960px;">If you can say each of these with evidence, the frontier AI risk is inside appetite. Every ranked control rolls up to one of them &mdash; and each is written so it can be held to evidence, not activity.</div>
+    </div>
+    <div data-r="scrollx" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="display:grid; grid-template-columns:236px 1fr 1fr 128px; gap:22px; padding:15px 24px 11px; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3);">
+        <span>Pillar</span><span>What &ldquo;done&rdquo; means</span><span>How you&rsquo;d know it&rsquo;s true</span><span>Controls</span>
+      </div>
+      ${pillars}
+    </div>
+    <div style="margin-top:4px;">
+      <div style="font-size:16px; font-weight:700; color:var(--fg-1);">The evidence each audience needs &mdash; and what you must build to produce it</div>
+      <div style="font-size:12.5px; color:var(--fg-3); margin-top:2px;">For each audience: the question they ask, what already exists to anchor the answer, and the outcomes technology leadership must build where no standard yet reaches</div>
+    </div>
+    ${assuranceGap}
+    <div data-r="scrollx" style="background:#fff; border:1px solid var(--line-1); border-radius:var(--radius-md); box-shadow:var(--shadow-xs); overflow:hidden;">
+      <div style="display:grid; grid-template-columns:180px 0.8fr 1.15fr 1.3fr; gap:24px; padding:13px 24px 11px; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--fg-3); border-bottom:1px solid var(--line-1);">
+        <span>Audience</span><span>The question they ask</span><span style="color:var(--brand-blue);">What exists to anchor it today</span><span style="color:var(--brand-orange);">What you must build</span>
+      </div>
+      ${audiences}
+    </div>
+  </div>`;
+}
+
+/* ========================================================================== *
+ *  ===== SEARCH =====                                                        *
+ * ========================================================================== */
+
+/* Both the desktop header input and the mobile search input share state.query. */
+function searchInputs() { return ["search-input", "search-input-m"].map(id => document.getElementById(id)).filter(Boolean); }
+function searchBoxes() { return ["search-dropdown", "search-dropdown-m"].map(id => document.getElementById(id)).filter(Boolean); }
+
+function wireHeader() {
+  searchInputs().forEach(input => {
+    input.value = state.query || "";
+    input.addEventListener("input", () => { state.query = input.value; updateSearchDropdown(); });
+    input.addEventListener("focus", updateSearchDropdown);
+    input.addEventListener("keydown", (e) => { if (e.key === "Escape") { state.query = ""; input.value = ""; closeSearch(); } });
+  });
+}
+
+function closeSearch() {
+  searchBoxes().forEach(box => { box.style.display = "none"; box.innerHTML = ""; });
+}
+
+function updateSearchDropdown() {
+  const boxes = searchBoxes();
+  if (!boxes.length) return;
+  const q = (state.query || "").trim().toLowerCase();
+  if (!q) { closeSearch(); return; }
+
+  const controlHits = CONTROLS
+    .filter(c => (c.name + " " + c.tag + " " + c.why).toLowerCase().includes(q))
+    .map(c => ({ kind: "control", n: c.rank, name: c.name, sub: c.value + " · " + c.tag }));
+  const extHits = EXTENDED
+    .filter(e => (e.name + " " + e.why + " " + e.layer).toLowerCase().includes(q))
+    .map(e => ({ kind: "control", n: Number(e.n), name: e.name, sub: "High · " + e.layer }));
+  const vendorHits = TOOLS
+    .filter(t => (t.name + " " + t.tag + " " + t.detail).toLowerCase().includes(q))
+    .map(t => ({ kind: "vendor", id: t.id, name: t.name, sub: t.cat + " · serves " + t.controls.join(", ") }));
+
+  const group = (label, items) => items.length ? `<div style="padding:8px 14px 4px; font-size:10px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3); background:var(--gray-025);">${label}</div>` + items.map(it => {
+    const attr = it.kind === "control" ? `data-control="${it.n}"` : `data-vendor="${it.id}"`;
+    const badge = it.kind === "control"
+      ? `<span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--brand-orange); flex:none; width:26px;">${it.n}</span>`
+      : `<span style="flex:none; width:26px; color:var(--brand-blue);">${ICON.grid}</span>`;
+    return `<div ${attr} style="cursor:pointer; display:flex; gap:8px; align-items:center; padding:9px 14px; border-top:1px solid var(--line-1);" onmouseover="this.style.background='var(--brand-blue-050)'" onmouseout="this.style.background='#fff'">
+      ${badge}
+      <div style="min-width:0;">
+        <div style="font-size:13.5px; font-weight:600; color:var(--fg-1);">${it.name}</div>
+        <div style="font-size:11.5px; color:var(--fg-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.sub}</div>
+      </div>
+    </div>`;
+  }).join("") : "";
+
+  const total = controlHits.length + extHits.length + vendorHits.length;
+  const html = total
+    ? group("Controls", controlHits.concat(extHits)) + group("Vendors", vendorHits)
+    : `<div style="padding:16px; font-size:13px; color:var(--fg-3);">No matches for &ldquo;${state.query}&rdquo;</div>`;
+  boxes.forEach(box => { box.innerHTML = html; box.style.display = "block"; });
+}
+
+/* ========================================================================== *
+ *  ===== DEEP LINKS (URL hash) =====                                         *
+ * ========================================================================== */
+
+const VALID_VIEWS = ["brief", "overview", "controls", "tools", "compare", "endstate", "progress"];
+
+function writeHash() {
+  let h = "#/" + state.view;
+  if (state.view === "controls") {
+    const c = CONTROLS.find(x => x.rank === state.selected);
+    h += "/" + (c ? c.id : state.selected);
   }
-  state.view = VIEW_KEYS.includes(parts[0]) ? parts[0] : "brief";
+  else if (state.view === "tools" && state.filter !== "All") h += "/" + encodeURIComponent(state.filter);
+  if (location.hash !== h) location.hash = h;
+}
+
+function readHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  if (!raw) return;
+  const parts = raw.split("/");
+  if (!VALID_VIEWS.includes(parts[0])) return;
+  state.view = parts[0];
   if (state.view === "controls" && parts[1]) {
-    if (parts[1] === "ext") { state.scrollTo = "ext"; return; }
-    const key = /^\d+$/.test(parts[1]) ? "c" + parts[1] : parts[1];   // legacy numeric links = July 2026 rank
-    if (CONTROLS.some(c => c.id === key)) { state.ctl = key; state.scrollTo = "ctl-" + key; }
+    /* Links use stable control ids (c1–c10). Ids keep the July 2026 rank
+       numbers, so legacy numeric links (#/controls/7) still resolve to the
+       control they originally pointed at after the November 2026 re-rank. */
+    const key = /^\d+$/.test(parts[1]) ? "c" + parts[1] : parts[1];
+    const c = CONTROLS.find(x => x.id === key);
+    if (c) state.selected = c.rank;
   }
-  if (state.view === "tools") state.filter = parts[1] && DOMAINS.some(d => d.key === parts[1]) ? parts[1] : "All";
+  if (state.view === "tools" && parts[1]) state.filter = decodeURIComponent(parts[1]);
 }
 
-let lastView = null;
-function render() {
-  parseHash();
-  const main = document.getElementById("main");
-  raceStop();
-  document.body.classList.toggle("is-brief", state.view === "brief");
-  main.innerHTML = RENDER[state.view]() + (state.view === "brief" ? `<div class="wrap">${footer()}</div>` : footer());
-  if (state.view === "brief") raceInit();
-  document.querySelectorAll(".navlink").forEach(a => {
-    if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
-  const v = VIEWS.find(x => x.key === state.view);
-  document.title = (state.view === "brief" ? "" : v.label + " · ") + "Frontier AI Controls";
-  setMenu(false);
-  if (state.scrollTo) {
-    const el = document.getElementById(state.scrollTo);
-    if (el) { el.scrollIntoView({ block: "start" }); const s = el.querySelector("summary") || el.querySelector("h2"); if (s) s.focus({ preventScroll: true }); }
-  } else if (lastView !== null && lastView !== state.view) {
-    window.scrollTo(0, 0);
-    const h = main.querySelector("h1"); if (h) h.focus({ preventScroll: true });
+window.addEventListener("hashchange", () => {
+  const before = state.view + "|" + state.selected + "|" + state.filter;
+  readHash();
+  const after = state.view + "|" + state.selected + "|" + state.filter;
+  if (before !== after) render();
+});
+
+/* ========================================================================== *
+ *  ===== EVENT DELEGATION =====                                              *
+ * ========================================================================== */
+
+document.addEventListener("click", (e) => {
+  // Mobile: toggle the nav drawer.
+  const menuToggle = e.target.closest("[data-menu-toggle]");
+  if (menuToggle) { setState({ menuOpen: !state.menuOpen, searchOpen: false }); return; }
+
+  // Mobile: toggle the search panel (and focus it when opening).
+  const searchToggle = e.target.closest("[data-search-toggle]");
+  if (searchToggle) {
+    const willOpen = !state.searchOpen;
+    setState({ searchOpen: willOpen, menuOpen: false });
+    if (willOpen) { const mi = document.getElementById("search-input-m"); if (mi) mi.focus(); }
+    return;
   }
-  lastView = state.view;
-}
 
-/* ---------- theme ---------- */
-function effectiveDark() {
-  const t = document.documentElement.getAttribute("data-theme");
-  return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-function syncThemeBtn() {
-  const b = document.getElementById("theme-btn"); if (!b) return;
-  const dark = effectiveDark();
-  b.setAttribute("aria-pressed", String(dark));
-  b.innerHTML = (dark ? I.sun : I.moon) + `<span class="btn-txt">${dark ? "Light" : "Dark"}</span>`;
-  b.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-}
+  const xbj = e.target.closest("[data-xb-jump]");
+  if (xbj) { const t = document.getElementById(xbj.getAttribute("data-xb-jump")); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const nav = e.target.closest("[data-nav]");
+  if (nav) { setState({ view: nav.getAttribute("data-nav"), query: "", menuOpen: false, searchOpen: false }); return; }
 
-/* ---------- menu ---------- */
-function setMenu(open) {
-  const nav = document.getElementById("sidenav"), b = document.getElementById("menu-btn");
-  if (!nav || !b) return;
-  nav.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open));
-}
+  const goto = e.target.closest("[data-goto]");
+  if (goto) { setState({ view: goto.getAttribute("data-goto"), query: "", menuOpen: false, searchOpen: false }); return; }
 
-/* ---------- search ---------- */
-function searchIndex() {
-  return [
-    ...CONTROLS.map(c => ({ href: "#/controls/" + c.id, t: `${c.rank}. ${c.name}`, s: `Control · ${c.value} · ${c.tag}` })),
-    ...EXTENDED.map(e => ({ href: "#/controls/ext", t: `${e.n}. ${e.name}`, s: "Control · High · beyond the top ten" })),
-    ...TOOLS.map(t => ({ href: "#/vendor/" + t.id, t: t.name, s: `Vendor · ${t.domain} · ${t.tag}` }))
-  ];
-}
-function runSearch(q) {
-  const box = document.getElementById("results");
-  q = q.trim().toLowerCase();
-  if (!q) { box.hidden = true; box.innerHTML = ""; return; }
-  const hits = searchIndex().filter(x => (x.t + " " + x.s).toLowerCase().includes(q)).slice(0, 10);
-  box.innerHTML = hits.length ? hits.map(h => `<a href="${h.href}">${h.t}<small>${h.s}</small></a>`).join("") : `<p>No matches for “${esc(q)}”.</p>`;
-  box.hidden = false;
-}
+  // Cross-link: jump to a control from any numbered chip (top-10 open detail).
+  const ctrl = e.target.closest("[data-control]");
+  if (ctrl) {
+    const n = Number(ctrl.getAttribute("data-control"));
+    const base = { query: "", menuOpen: false, searchOpen: false };
+    setState(n >= 1 && n <= 10 ? Object.assign({ view: "controls", selected: n }, base) : Object.assign({ view: "controls" }, base));
+    return;
+  }
 
-/* ---------- print: every view, everything expanded ---------- */
-function renderPrint() {
-  raceStop();
-  document.body.classList.remove("is-brief");
-  const main = document.getElementById("main");
-  main.innerHTML = VIEW_KEYS.map(k => { state.view = k; state.ctl = null; state.vendor = null; state.filter = "All"; return `<div class="print-view">${RENDER[k]()}</div>`; }).join("") + footer();
-  main.querySelectorAll("details").forEach(d => { d.open = true; });
-  raceShow(1);   // print the "Now" scenario, fully drawn
-}
+  // Cross-link: jump to a vendor card and expand it.
+  const vendor = e.target.closest("[data-vendor]");
+  if (vendor) {
+    const id = vendor.getAttribute("data-vendor");
+    setState({ view: "tools", filter: "All", open: Object.assign({}, state.open, { [id]: true }), query: "", menuOpen: false, searchOpen: false });
+    const el = document.querySelector('[data-toggle="' + id + '"]');
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
 
-/* ---------- boot ---------- */
-function boot() {
-  const app = document.getElementById("app");
-  app.innerHTML = shell();
-  syncThemeBtn();
-  render();
+  const pick = e.target.closest("[data-pick]");
+  if (pick) { setState({ selected: Number(pick.getAttribute("data-pick")) }); return; }
 
-  window.addEventListener("hashchange", render);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeBtn);
-  window.addEventListener("beforeprint", renderPrint);
-  window.addEventListener("afterprint", render);
+  const filter = e.target.closest("[data-filter]");
+  if (filter) { setState({ filter: filter.getAttribute("data-filter") }); return; }
 
-  document.getElementById("theme-btn").addEventListener("click", () => {
-    const next = effectiveDark() ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("fac-theme", next); } catch (e) { /* storage unavailable */ }
-    syncThemeBtn();
-  });
-  document.getElementById("menu-btn").addEventListener("click", () => setMenu(document.getElementById("menu-btn").getAttribute("aria-expanded") !== "true"));
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const id = toggle.getAttribute("data-toggle");
+    setState({ open: Object.assign({}, state.open, { [id]: !state.open[id] }) });
+    return;
+  }
 
-  const q = document.getElementById("q");
-  q.addEventListener("input", () => runSearch(q.value));
-  q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; runSearch(""); } });
-  document.addEventListener("click", e => {
-    const hit = e.target.closest("#results a");
-    if (hit) { q.value = ""; runSearch(""); return; }
-    if (!e.target.closest(".search")) runSearch("");
-    const jump = e.target.closest("[data-jump]");
-    if (jump) { e.preventDefault(); const t = document.getElementById(jump.getAttribute("data-jump")); if (t) { t.scrollIntoView({ block: "start" }); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } return; }
-    const f = e.target.closest("[data-filter]");
-    if (f) {
-      const key = f.getAttribute("data-filter");
-      history.replaceState(null, "", key === "All" ? "#/tools" : "#/tools/" + encodeURIComponent(key));
-      render();
-      const again = document.querySelector(`[data-filter="${CSS.escape(key)}"]`); if (again) again.focus();
-    }
-  });
-  // Opening a control or vendor updates the address bar to its permalink.
-  document.addEventListener("toggle", e => {
-    const d = e.target;
-    if (!(d instanceof HTMLDetailsElement) || !d.open) return;
-    if (d.id.startsWith("ctl-")) history.replaceState(null, "", "#/controls/" + d.id.slice(4));
-    else if (d.id.startsWith("v-")) history.replaceState(null, "", "#/vendor/" + d.id.slice(2));
-  }, true);
-}
-document.addEventListener("DOMContentLoaded", boot);
+  // Click outside the search boxes closes the results dropdown.
+  if (!e.target.closest("#search-wrap") && !e.target.closest(".m-search")) closeSearch();
+});
+
+readHash();
+render();
 </script>
 </body>
 </html>

@@ -5,13 +5,12 @@ reduce **frontier-AI risk** for a large regulated bank — the controls ranked b
 risk-reduction value, the leading vendors mapped to each, a relative vendor
 comparison, third-party expectations, and the desired end state.
 
-It is a self-contained briefing tool: one `index.html` plus self-hosted fonts in `fonts/`.
-No build step and no runtime dependencies. Design tokens and rules live in `DESIGN.md`.
-With JavaScript off, a generated text summary (`<noscript>`) shows the ranked controls,
-the extended list, and vendors by domain.
+It is a self-contained briefing tool: one `index.html` with no build step, no
+dependencies, and no server required.
 
 ## Views
 
+- **Executive Brief** (landing page) — a plain-language summary for non-technical executives: what changed, why it matters, five priorities, what “done” looks like, and what leaders need to decide. Full width, without the side navigation.
 - **Overview & Methodology** — how frontier AI changes the risk, what the dashboard covers, and how the rankings/tiers/vendor lists were built.
 - **Control Rankings** — the ten controls ranked by risk-reduction value, each with why it ranks there, the required shift, what to measure, and supporting vendors.
 - **Leading Vendors** — representative market leaders across all control domains, with strengths, considerations, and references.
@@ -28,6 +27,8 @@ python -m http.server 8765
 # then visit http://localhost:8765/index.html
 ```
 
+With JavaScript off, a generated summary (`<noscript>`, rebuilt by `node tools/build-noscript.mjs` after data edits) shows the brief and the ranked controls.
+
 The dashboard is responsive: a desktop sidebar layout, and on mobile a top app bar
 with a hamburger menu and search.
 
@@ -43,15 +44,8 @@ legacy numeric links (`#/controls/7`) resolve to the control they pointed at und
 All content lives in a clearly marked `===== DATA =====` section near the top of the
 `<script>` block in `index.html`. Controls, vendors, comparison scores, third-party
 expectations, and the end-state pillars are plain JavaScript objects/arrays — edit
-them and reload, then run `node tools/build-noscript.mjs` to refresh the no-JS summary.
-Styling uses only the tokens recorded in `DESIGN.md`.
-
-## Acceptance checks
-
-`python tools/acceptance.py http://localhost:8765/index.html path/to/axe.min.js ./shots`
-checks horizontal overflow at 8 widths, 44px tap targets, 16px body text, axe WCAG AA
-in both themes, signal-color usage, and the no-JS summary. Run Lighthouse accessibility
-separately (`?theme=dark` forces dark mode).
+them and reload. Design tokens (colors, fonts, radii) live in the `:root` block in
+the `<style>` element.
 
 ## Sources & disclaimer
 
