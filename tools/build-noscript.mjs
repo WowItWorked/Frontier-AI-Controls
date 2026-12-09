@@ -36,6 +36,7 @@ const out = `
   <h2>Leading vendors by domain</h2>
   <ul>${DOMAINS.filter(d => d.key !== "All").map(d => `<li><strong>${d.label}:</strong> ${TOOLS.filter(t => t.domain === d.key).map(t => t.name).join(", ")}</li>`).join("")}</ul>
   <p style="color:#4D555C;">Vendor lists are illustrative, not an approved shortlist. Capabilities are as reported by vendors and public sources.</p>
+  <p class="noscript-legal"><a href="../terms.html">Terms</a> <a href="../privacy.html">Privacy</a></p>
 </div>
 `;
 const start = "<!-- NOSCRIPT:START -->", end = "<!-- NOSCRIPT:END -->";
