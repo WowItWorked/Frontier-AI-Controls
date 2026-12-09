@@ -170,6 +170,18 @@ a { color:inherit; }
   .xb-pri li { grid-template-columns:40px minmax(0,1fr); padding:18px; }
   .xb-pri .n { font-size:30px; }
 }
+
+/* Site policy links, at the end of every view. */
+.etr-foot { max-width:1240px; margin:0 auto; padding:8px 28px 24px; border-top:1px solid var(--line-2); }
+.etr-foot .legal { display:flex; flex-wrap:wrap; margin-left:-12px; }
+.etr-foot .legal a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; padding:0 12px; font-size:13px; font-weight:600; color:var(--fg-1); text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:3px; }
+.etr-foot .legal a:hover { text-decoration-color:currentColor; }
+.noscript-legal a { display:inline-block; min-height:44px; line-height:44px; padding:0 12px 0 0; color:#14171A; }
+@media print {
+  .etr-foot .legal { margin-left:0; }
+  .etr-foot .legal a { min-height:0; padding:0 12px 0 0; }
+  .etr-foot .legal a::after { content:" (" attr(data-print) ")"; font-weight:400; }
+}
 </style>
 </head>
 <body>
@@ -206,6 +218,7 @@ a { color:inherit; }
   <h2>Leading vendors by domain</h2>
   <ul><li><strong>Exposure validation:</strong> Armadin, XBOW, Horizon3.ai, Pentera, Picus, CyCognito, Palo Alto Cortex Xpanse</li><li><strong>Autonomous remediation:</strong> Mobb, Keygraph Shannon, Strix</li><li><strong>Identity & access:</strong> Okta, Microsoft Entra ID, Yubico, CyberArk (Palo Alto Networks), SailPoint, Astrix (Cisco)</li><li><strong>Detection & response:</strong> CrowdStrike, Microsoft Sentinel, Palo Alto Cortex XSIAM, Dropzone AI</li><li><strong>Data & AI security:</strong> Netskope, Zscaler, SentinelOne Prompt Security, Palo Alto Prisma AIRS, HiddenLayer, Check Point AI Agent Security (Lakera)</li><li><strong>Network segmentation:</strong> Illumio, Akamai Guardicore</li><li><strong>Deepfake defense:</strong> Reality Defender, Pindrop</li><li><strong>Email & BEC:</strong> Abnormal AI, Proofpoint, Microsoft Defender for O365</li><li><strong>Security awareness:</strong> KnowBe4</li><li><strong>Fraud analytics:</strong> Feedzai, Featurespace (Visa)</li></ul>
   <p style="color:#4D555C;">Vendor lists are illustrative, not an approved shortlist. Capabilities are as reported by vendors and public sources.</p>
+  <p class="noscript-legal"><a href="../terms.html">Terms</a> <a href="../privacy.html">Privacy</a></p>
 </div>
 </noscript>
 <!-- NOSCRIPT:END -->
@@ -1003,6 +1016,7 @@ function shell() {
 
       <div data-r="scroll" style="flex:1; overflow-y:auto;">
         ${views()}
+        <footer class="etr-foot"><nav class="legal" aria-label="Site policies"><a href="../terms.html" data-print="emergingtechrisk.com/terms.html">Terms</a><a href="../privacy.html" data-print="emergingtechrisk.com/privacy.html">Privacy</a></nav></footer>
       </div>
     </div>
   </div>`;
